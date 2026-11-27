@@ -1,0 +1,2100 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drive Berbagi Data — Portal Pertukaran File & Proyek</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* ==========================================================================
+           1. DESIGN TOKENS & VARIABLES
+           ========================================================================== */
+        :root {
+            --amber-primary: #f59e0b;
+            --amber-deep: #b45309;
+            --amber-soft: #fef3c7;
+            --toa-crimson: #dc2626;
+            --toa-crimson-soft: #fef2f2;
+            --text-primary: #0f172a;
+            --text-secondary: #334155;
+            --text-muted: #64748b;
+            --bg-page: #f8fafc;
+            --bg-card: #ffffff;
+            --bg-input: #f1f5f9;
+            --border-crisp: #e2e8f0;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 22px;
+            --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -3px rgba(15, 23, 42, 0.04);
+            --shadow-lg: 0 20px 45px -12px rgba(15, 23, 42, 0.14);
+            --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+            --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        @keyframes floatBlob {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(18px, -22px) scale(1.06); }
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ==========================================================================
+           3. LAMP LOGIN GATEWAY (TWILIGHT STUDIO -> BRIGHT DAYLIGHT ILLUMINATION)
+           ========================================================================== */
+        .lamp-gateway {
+            position: fixed;
+            inset: 0;
+            z-index: 500;
+            background: radial-gradient(circle at 28% 36%, #fffbeb 0%, #fef3c7 22%, #f1f5f9 62%, #e2e8f0 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            overflow-y: auto;
+            transition: background 0.7s var(--ease-out-expo), opacity 0.45s ease, visibility 0.45s ease;
+        }
+
+        .lamp-gateway.is-dark {
+            background: radial-gradient(circle at 50% 42%, #1e293b 0%, #0f172a 60%, #080d18 100%);
+        }
+
+        .lamp-gateway.is-authenticated {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            display: none;
+        }
+
+        .gateway-ambient-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(60px);
+            pointer-events: none;
+            transition: opacity 0.6s ease;
+        }
+
+        .gateway-orb-1 {
+            width: 340px;
+            height: 340px;
+            top: -80px;
+            right: 8%;
+            background: rgba(245, 158, 11, 0.24);
+            animation: floatBlob 9s ease-in-out infinite;
+        }
+
+        .gateway-orb-2 {
+            width: 280px;
+            height: 280px;
+            bottom: -60px;
+            left: 6%;
+            background: rgba(220, 38, 38, 0.12);
+            animation: floatBlob 11s ease-in-out infinite reverse;
+        }
+
+        .lamp-gateway.is-dark .gateway-ambient-orb {
+            opacity: 0.12;
+        }
+
+        .lamp-stage-wrapper {
+            width: 100%;
+            max-width: 940px;
+            display: grid;
+            grid-template-columns: 0.95fr 1.08fr;
+            align-items: center;
+            gap: 44px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .lamp-visual-col,
+        .lamp-visual-col *,
+        .floor-lamp-svg,
+        .floor-lamp-svg *,
+        .pull-cord-group,
+        .pull-cord-group * {
+            border: none !important;
+            outline: none !important;
+            box-shadow: none !important;
+            background-color: transparent !important;
+            -webkit-tap-highlight-color: transparent !important;
+            user-select: none !important;
+            -webkit-user-select: none !important;
+        }
+
+        .lamp-visual-col {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 430px;
+            transform: translateX(0);
+            transition: transform 0.65s var(--ease-out-expo);
+        }
+
+        .lamp-gateway.is-dark .lamp-visual-col {
+            transform: translateX(230px);
+        }
+
+        .lamp-halo {
+            position: absolute;
+            top: 34px;
+            left: 50%;
+            width: 310px;
+            height: 310px;
+            transform: translateX(-50%);
+            background: radial-gradient(circle, rgba(251, 191, 36, 0.55) 0%, rgba(245, 158, 11, 0.18) 48%, transparent 72%) !important;
+            pointer-events: none;
+            transition: opacity 0.45s ease;
+        }
+
+        .lamp-gateway.is-dark .lamp-halo {
+            opacity: 0;
+        }
+
+        .lamp-beam {
+            position: absolute;
+            top: 96px;
+            left: 50%;
+            width: 660px;
+            height: 440px;
+            transform: translateX(-14%) rotate(-12deg);
+            transform-origin: 14% 0%;
+            background: conic-gradient(
+                from 138deg at 14% 0%,
+                rgba(251, 191, 36, 0.36) 0deg,
+                rgba(245, 158, 11, 0.14) 36deg,
+                rgba(217, 119, 6, 0.03) 65deg,
+                transparent 82deg
+            ) !important;
+            filter: blur(18px);
+            pointer-events: none;
+            opacity: 1;
+            transition: opacity 0.45s ease;
+        }
+
+        .lamp-gateway.is-dark .lamp-beam {
+            opacity: 0;
+        }
+
+        .floor-lamp-svg {
+            position: relative;
+            z-index: 5;
+            width: 220px;
+            height: 380px;
+            overflow: visible;
+            touch-action: none;
+            cursor: default;
+        }
+
+        .shade-assembly {
+            transform-origin: 110px 118px;
+            transition: transform 0.35s var(--ease-spring);
+            cursor: pointer;
+        }
+
+        .shade-body {
+            transition: fill 0.35s ease, stroke 0.35s ease;
+        }
+
+        .lamp-gateway.is-dark .shade-body {
+            fill: #1e293b;
+            stroke: #334155;
+        }
+
+        .bulb-core {
+            opacity: 1;
+            transition: opacity 0.35s ease;
+        }
+
+        .lamp-gateway.is-dark .bulb-core {
+            opacity: 0;
+        }
+
+        @keyframes cordPulse {
+            0%, 100% { opacity: 0.45; transform: scale(0.9); }
+            50% { opacity: 1; transform: scale(1.28); }
+        }
+
+        .pull-cord-group {
+            cursor: grab;
+        }
+        .pull-cord-group:active {
+            cursor: grabbing;
+        }
+
+        .cord-pulse-ring {
+            opacity: 0;
+            transform-origin: 142px 190px;
+        }
+
+        .lamp-gateway.is-dark .cord-pulse-ring {
+            opacity: 1;
+            animation: cordPulse 1.9s infinite ease-in-out;
+        }
+
+        .lamp-hint-caption {
+            position: relative;
+            z-index: 6;
+            margin-top: 10px;
+            padding: 6px 14px;
+            border-radius: 99px;
+            font-size: 12.5px;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+            color: var(--amber-deep);
+            background: rgba(255, 255, 255, 0.72) !important;
+            backdrop-filter: blur(8px);
+            cursor: pointer;
+            transition: transform 0.2s ease, color 0.25s ease;
+        }
+
+        .lamp-gateway.is-dark .lamp-hint-caption {
+            color: #fbbf24;
+            background: rgba(15, 23, 42, 0.65) !important;
+        }
+
+        .lamp-hint-caption:hover {
+            transform: translateY(-1px);
+        }
+
+        /* Bright Glassmorphic Login Panel Card */
+        .login-panel-card {
+            position: relative;
+            z-index: 6;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            border-top: 3px solid var(--amber-primary);
+            border-radius: var(--radius-xl);
+            padding: 36px 34px 28px;
+            box-shadow: 0 28px 65px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(245, 158, 11, 0.18);
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transform: translateX(0) scale(1);
+            transition: opacity 0.5s var(--ease-out-expo) 0.12s,
+                        transform 0.5s var(--ease-out-expo) 0.12s,
+                        visibility 0.5s ease;
+        }
+
+        .lamp-gateway.is-dark .login-panel-card {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: translateX(30px) scale(0.96);
+            transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease;
+        }
+
+        .login-brand-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .drive-brand-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #ffffff;
+            border: 1px solid var(--border-crisp);
+            border-radius: 10px;
+            padding: 6px 12px;
+            box-shadow: var(--shadow-xs);
+            font-weight: 800;
+            font-size: 13px;
+            color: var(--text-primary);
+        }
+
+        .login-dept-badge {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--amber-deep);
+            background: var(--amber-soft);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            padding: 5px 12px;
+            border-radius: 99px;
+        }
+
+        .login-portal-heading {
+            font-size: 23px;
+            font-weight: 800;
+            line-height: 1.25;
+            color: var(--text-primary);
+            letter-spacing: -0.3px;
+            margin-bottom: 6px;
+        }
+
+        .login-portal-caption {
+            font-size: 13.5px;
+            line-height: 1.5;
+            color: var(--text-muted);
+            margin-bottom: 22px;
+        }
+
+        .login-group {
+            margin-bottom: 16px;
+        }
+
+        .login-group label {
+            display: block;
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 0.7px;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            margin-bottom: 7px;
+        }
+
+        .login-input-shell {
+            display: flex;
+            align-items: center;
+            background: var(--bg-input);
+            border: 1.5px solid var(--border-crisp);
+            border-radius: var(--radius-md);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+        }
+
+        .login-input-shell:focus-within {
+            background: #ffffff;
+            border-color: var(--amber-primary);
+            box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.16);
+        }
+
+        .login-input-icon {
+            padding-left: 14px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+        }
+
+        .login-input-shell input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            outline: none;
+            padding: 12px 14px;
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+
+        .pw-eye-btn {
+            background: transparent;
+            border: none;
+            padding: 0 14px;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+        }
+        .pw-eye-btn:hover {
+            color: var(--amber-deep);
+        }
+
+        .login-meta-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin: 14px 0 22px;
+            font-size: 12.5px;
+            color: var(--text-secondary);
+        }
+
+        .login-meta-row label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .login-meta-row input[type="checkbox"] {
+            accent-color: var(--amber-primary);
+            width: 15px;
+            height: 15px;
+        }
+
+        .btn-login-submit {
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+            padding: 14px 20px;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 14.5px;
+            font-weight: 800;
+            color: #ffffff;
+            background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+            box-shadow: 0 10px 26px rgba(245, 158, 11, 0.34);
+            cursor: pointer;
+            transition: transform 0.2s var(--ease-spring), filter 0.2s ease, box-shadow 0.2s ease;
+        }
+        .btn-login-submit:hover {
+            filter: brightness(1.05);
+            transform: translateY(-2px);
+            box-shadow: 0 14px 30px rgba(234, 88, 12, 0.35);
+        }
+
+        @keyframes shakeAlert {
+            0%, 100% { transform: translateX(0); }
+            25%, 75% { transform: translateX(-6px); }
+            50% { transform: translateX(6px); }
+        }
+
+        .login-alert {
+            display: none;
+            margin-bottom: 16px;
+            padding: 11px 14px;
+            border-radius: 10px;
+            background: var(--toa-crimson-soft);
+            border: 1px solid rgba(220, 38, 38, 0.3);
+            color: #991b1b;
+            font-size: 12.5px;
+            font-weight: 600;
+        }
+        .login-alert.visible {
+            display: block;
+            animation: shakeAlert 0.36s ease;
+        }
+
+        .login-card-foot {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border-crisp);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11.5px;
+            color: var(--text-muted);
+        }
+
+        /* ==========================================================================
+           4. MAIN GOOGLE DRIVE EXPLORER WORKSPACE
+           ========================================================================== */
+        .app-shell {
+            display: none;
+            min-height: 100vh;
+            flex-direction: column;
+        }
+
+        .app-shell.is-visible {
+            display: flex;
+        }
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border-crisp);
+            padding: 14px 28px;
+        }
+
+        .topbar-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .brand-block {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-icon-box {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 16px rgba(245, 158, 11, 0.28);
+            flex-shrink: 0;
+        }
+
+        .brand-title-wrap h1 {
+            font-size: 17.5px;
+            font-weight: 800;
+            color: var(--text-primary);
+            letter-spacing: -0.3px;
+        }
+
+        .brand-title-wrap p {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 1px;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 9px 15px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(245, 158, 11, 0.28);
+        }
+        .btn-primary:hover {
+            filter: brightness(1.06);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: #ffffff;
+            color: var(--text-primary);
+            border-color: var(--border-crisp);
+            box-shadow: var(--shadow-xs);
+        }
+        .btn-secondary:hover {
+            background: #f8fafc;
+            border-color: #cbd5e1;
+        }
+
+        .btn-amber-soft {
+            background: var(--amber-soft);
+            color: var(--amber-deep);
+            border-color: rgba(245, 158, 11, 0.35);
+        }
+        .btn-amber-soft:hover {
+            background: #fde68a;
+        }
+
+        .btn-danger-soft {
+            background: #fef2f2;
+            color: #b91c1c;
+            border-color: #fecaca;
+        }
+        .btn-danger-soft:hover {
+            background: #fee2e2;
+        }
+
+        .btn-sm {
+            padding: 6px 11px;
+            font-size: 12px;
+            border-radius: 8px;
+        }
+
+        .is-spinning svg {
+            animation: spin 0.8s linear infinite;
+        }
+
+        .main-container {
+            max-width: 1280px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 24px 28px 48px;
+            flex: 1;
+        }
+
+        /* Status & Config Banner */
+        .sync-status-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            background: #ffffff;
+            border: 1px solid var(--border-crisp);
+            border-radius: 14px;
+            padding: 12px 18px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-xs);
+        }
+
+        .sync-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 12.5px;
+            color: var(--text-secondary);
+        }
+
+        .status-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #10b981;
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.16);
+        }
+
+        .status-dot.is-warning {
+            background: #f59e0b;
+            box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.2);
+        }
+
+        /* Stats Row */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .stat-card {
+            background: #ffffff;
+            border: 1px solid var(--border-crisp);
+            border-radius: 16px;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            box-shadow: var(--shadow-xs);
+        }
+
+        .stat-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .stat-info span {
+            display: block;
+            font-size: 11.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+        }
+
+        .stat-info strong {
+            display: block;
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-top: 2px;
+        }
+
+        /* Breadcrumb & Search Toolbar */
+        .explorer-toolbar {
+            background: #ffffff;
+            border: 1px solid var(--border-crisp);
+            border-radius: 16px 16px 0 0;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .breadcrumb-nav {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            font-size: 13.5px;
+            font-weight: 700;
+        }
+
+        .crumb-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 11px;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            background: var(--bg-input);
+            cursor: pointer;
+            border: none;
+            font-size: 13px;
+            font-weight: 700;
+            transition: all 0.15s ease;
+        }
+
+        .crumb-item:hover {
+            background: var(--amber-soft);
+            color: var(--amber-deep);
+        }
+
+        .crumb-item.is-active {
+            background: var(--amber-soft);
+            color: var(--amber-deep);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+        }
+
+        .filter-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            background: var(--bg-input);
+            border: 1px solid var(--border-crisp);
+            border-radius: 10px;
+            padding: 0 12px;
+            min-width: 240px;
+        }
+
+        .search-box:focus-within {
+            background: #ffffff;
+            border-color: var(--amber-primary);
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.14);
+        }
+
+        .search-box input {
+            border: none;
+            background: transparent;
+            outline: none;
+            padding: 8.5px 8px;
+            font-size: 13px;
+            width: 100%;
+            color: var(--text-primary);
+        }
+
+        .filter-select {
+            background: var(--bg-input);
+            border: 1px solid var(--border-crisp);
+            border-radius: 10px;
+            padding: 8.5px 12px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            outline: none;
+            cursor: pointer;
+        }
+
+        /* File & Project Folder Table */
+        .table-wrapper {
+            background: #ffffff;
+            border: 1px solid var(--border-crisp);
+            border-top: none;
+            border-radius: 0 0 16px 16px;
+            overflow-x: auto;
+            box-shadow: var(--shadow-md);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        thead th {
+            background: #f8fafc;
+            padding: 13px 18px;
+            font-size: 11.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border-crisp);
+        }
+
+        tbody tr {
+            border-bottom: 1px solid #f1f5f9;
+            transition: background-color 0.15s ease;
+        }
+
+        tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background-color: #fffbeb;
+        }
+
+        td {
+            padding: 14px 18px;
+            font-size: 13.5px;
+            vertical-align: middle;
+        }
+
+        .item-name-cell {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+        }
+
+        .file-badge-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-weight: 800;
+            font-size: 11px;
+        }
+
+        .icon-folder { background: #fef3c7; color: #b45309; }
+        .icon-pdf { background: #fee2e2; color: #dc2626; }
+        .icon-img { background: #f3e8ff; color: #7e22ce; }
+        .icon-sheet { background: #dcfce7; color: #15803d; }
+        .icon-doc { background: #dbeafe; color: #1d4ed8; }
+        .icon-other { background: #f1f5f9; color: #475569; }
+
+        .item-title {
+            font-weight: 700;
+            color: var(--text-primary);
+            word-break: break-word;
+        }
+
+        .item-name-cell:hover .item-title {
+            color: var(--amber-deep);
+            text-decoration: underline;
+        }
+
+        .item-sub {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .date-cell {
+            font-size: 12.5px;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+
+        .date-cell small {
+            display: block;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .action-group {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 7px;
+            flex-wrap: nowrap;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 56px 24px;
+            color: var(--text-muted);
+        }
+
+        .empty-state h3 {
+            font-size: 16px;
+            color: var(--text-primary);
+            margin: 12px 0 6px;
+        }
+
+        /* ==========================================================================
+           5. MODALS (UPLOAD, NEW FOLDER, PREVIEW)
+           ========================================================================== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 600;
+            background: rgba(15, 23, 42, 0.58);
+            backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-backdrop.is-open {
+            display: flex;
+        }
+
+        .modal-card {
+            background: #ffffff;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 520px;
+            box-shadow: 0 25px 60px rgba(15, 23, 42, 0.25);
+            overflow: hidden;
+            border: 1px solid var(--border-crisp);
+        }
+
+        .modal-card.is-preview {
+            max-width: 960px;
+            height: 86vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-header {
+            padding: 18px 22px;
+            border-bottom: 1px solid var(--border-crisp);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .modal-header h3 {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .modal-close {
+            background: var(--bg-input);
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 800;
+            color: var(--text-secondary);
+        }
+        .modal-close:hover {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .modal-body {
+            padding: 22px;
+        }
+
+        .modal-body.is-preview-body {
+            padding: 0;
+            flex: 1;
+            background: #0f172a;
+            position: relative;
+        }
+
+        .modal-body.is-preview-body iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+        }
+
+        .dropzone {
+            border: 2px dashed #cbd5e1;
+            border-radius: 14px;
+            padding: 32px 20px;
+            text-align: center;
+            background: #f8fafc;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .dropzone:hover, .dropzone.is-dragover {
+            border-color: var(--amber-primary);
+            background: #fffbeb;
+        }
+
+        .upload-file-list {
+            margin-top: 14px;
+            max-height: 160px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .upload-queue-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg-input);
+            padding: 8px 12px;
+            border-radius: 9px;
+            font-size: 12.5px;
+        }
+
+        .modal-footer {
+            padding: 14px 22px;
+            background: #f8fafc;
+            border-top: 1px solid var(--border-crisp);
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 900;
+            background: #0f172a;
+            color: #ffffff;
+            padding: 12px 18px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 14px 30px rgba(15, 23, 42, 0.25);
+            transform: translateY(120%);
+            opacity: 0;
+            transition: all 0.3s var(--ease-out-expo);
+        }
+
+        .toast.is-shown {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* Responsive */
+        @media (max-width: 860px) {
+            .lamp-stage-wrapper {
+                grid-template-columns: 1fr;
+                gap: 20px;
+                max-width: 440px;
+            }
+            .lamp-visual-col {
+                min-height: 290px;
+            }
+            .lamp-gateway.is-dark .lamp-visual-col {
+                transform: translateX(0);
+            }
+            .floor-lamp-svg {
+                width: 170px;
+                height: 280px;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==========================================================================
+         LAMP LOGIN GATEWAY
+         ========================================================================== -->
+    <section class="lamp-gateway" id="lampGateway">
+        <div class="gateway-ambient-orb gateway-orb-1"></div>
+        <div class="gateway-ambient-orb gateway-orb-2"></div>
+
+        <div class="lamp-stage-wrapper">
+            <!-- Kolom Kiri: Lampu Lantai Interaktif -->
+            <div class="lamp-visual-col">
+                <div class="lamp-halo"></div>
+                <div class="lamp-beam"></div>
+
+                <svg class="floor-lamp-svg" viewBox="0 0 220 380" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Bayangan Alas Lampu -->
+                    <ellipse cx="110" cy="364" rx="54" ry="8" fill="rgba(15, 23, 42, 0.16)" />
+                    <!-- Alas Kaki Lampu -->
+                    <path d="M72 360 C72 348, 148 348, 148 360 Z" fill="#334155" />
+                    <rect x="84" y="356" width="52" height="6" rx="3" fill="#1e293b" />
+                    <!-- Tiang Lampu -->
+                    <rect x="106" y="128" width="8" height="226" rx="4" fill="#475569" />
+                    <rect x="108" y="128" width="3" height="226" fill="#94a3b8" opacity="0.5" />
+
+                    <!-- Tali Tarikan Lampu (Pull Cord) -->
+                    <g class="pull-cord-group" id="pullCordGroup">
+                        <line id="cordLine" x1="142" y1="126" x2="142" y2="186" stroke="#d97706" stroke-width="2.5" stroke-linecap="round" />
+                        <circle class="cord-pulse-ring" cx="142" cy="190" r="14" stroke="#fbbf24" stroke-width="2" />
+                        <circle id="cordKnob" cx="142" cy="190" r="7" fill="#f59e0b" />
+                        <circle id="cordKnobInner" cx="142" cy="190" r="3" fill="#fef3c7" />
+                        <!-- Area sentuh transparan lebih luas agar mudah ditarik -->
+                        <rect x="122" y="126" width="40" height="90" fill="transparent" />
+                    </g>
+
+                    <!-- Kap & Bohlam Lampu -->
+                    <g class="shade-assembly" id="shadeAssembly">
+                        <!-- Cahaya Bohlam -->
+                        <ellipse class="bulb-core" cx="110" cy="130" rx="22" ry="12" fill="#fef08a" />
+                        <circle class="bulb-core" cx="110" cy="126" r="12" fill="#ffffff" />
+                        <!-- Kap Lampu -->
+                        <path class="shade-body" d="M64 46 L156 46 L176 128 L44 128 Z" fill="#f59e0b" stroke="#d97706" stroke-width="2.5" stroke-linejoin="round" />
+                        <ellipse cx="110" cy="46" rx="46" ry="7" fill="#fbbf24" />
+                    </g>
+                </svg>
+
+                <button type="button" class="lamp-hint-caption" id="lampHintCaption">
+                    💡 Tarik tali atau klik kap lampu untuk mematikan / menyalakan
+                </button>
+            </div>
+
+            <!-- Kolom Kanan: Kartu Form Login -->
+            <div class="login-panel-card">
+                <div class="login-brand-header">
+                    <div class="drive-brand-pill">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.3">
+                            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                        </svg>
+                        <span>CLOUD PORTAL</span>
+                    </div>
+                    <span class="login-dept-badge">GOOGLE DRIVE SYNC</span>
+                </div>
+
+                <h2 class="login-portal-heading">Drive Berbagi Data</h2>
+                <p class="login-portal-caption">Monggo upload dan ambil data ini — pergunakan dengan bijak</p>
+
+                <div class="login-alert" id="loginAlert">
+                    Username atau Password salah! Silakan periksa kembali akses Anda.
+                </div>
+
+                <form id="loginForm" autocomplete="off">
+                    <div class="login-group">
+                        <label for="usernameInput">Username</label>
+                        <div class="login-input-shell">
+                            <span class="login-input-icon">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="12" cy="7" r="4"></circle>
+                                </svg>
+                            </span>
+                            <input type="text" id="usernameInput" placeholder="Masukkan username..." required>
+                        </div>
+                    </div>
+
+                    <div class="login-group">
+                        <label for="passwordInput">Password</label>
+                        <div class="login-input-shell">
+                            <span class="login-input-icon">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                </svg>
+                            </span>
+                            <input type="password" id="passwordInput" placeholder="Masukkan password..." required>
+                            <button type="button" class="pw-eye-btn" id="togglePwBtn" title="Tampilkan / Sembunyikan Password">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="login-meta-row">
+                        <label>
+                            <input type="checkbox" id="rememberMeCheck" checked>
+                            <span>Ingat sesi login di perangkat ini</span>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn-login-submit">
+                        Masuk ke Drive Berbagi Data →
+                    </button>
+                </form>
+
+                <div class="login-card-foot">
+                    <span>🔒 Akses Terlindungi</span>
+                    <span>Terhubung ke Folder Proyek Drive</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================================================
+         WORKSPACE UTAMA: DRIVE BERBAGI DATA
+         ========================================================================== -->
+    <div class="app-shell" id="appShell">
+        <header class="topbar">
+            <div class="topbar-inner">
+                <div class="brand-block">
+                    <div class="brand-icon-box">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                        </svg>
+                    </div>
+                    <div class="brand-title-wrap">
+                        <h1>Drive Berbagi Data</h1>
+                        <p>Monggo upload dan ambil data ini — pergunakan dengan bijak</p>
+                    </div>
+                </div>
+
+                <div class="topbar-actions">
+                    <button type="button" class="btn btn-secondary" id="btnSync">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <polyline points="23 4 23 10 17 10"></polyline>
+                            <polyline points="1 20 1 14 7 14"></polyline>
+                            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                        </svg>
+                        <span>Syncron</span>
+                    </button>
+
+                    <button type="button" class="btn btn-amber-soft" id="btnOpenNewFolder">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                            <line x1="12" y1="11" x2="12" y2="17"></line>
+                            <line x1="9" y1="14" x2="15" y2="14"></line>
+                        </svg>
+                        <span>+ Folder Proyek</span>
+                    </button>
+
+                    <button type="button" class="btn btn-primary" id="btnOpenUpload">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                        <span>Upload File</span>
+                    </button>
+
+                    <button type="button" class="btn btn-danger-soft" id="btnLogout" title="Keluar & Matikan Lampu">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                            <polyline points="16 17 21 12 16 7"></polyline>
+                            <line x1="21" y1="12" x2="9" y2="12"></line>
+                        </svg>
+                        <span>Keluar</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-container">
+            <!-- Status Sinkronisasi -->
+            <div class="sync-status-bar">
+                <div class="sync-indicator">
+                    <span class="status-dot" id="syncStatusDot"></span>
+                    <span id="syncStatusText">Memeriksa koneksi Google Drive...</span>
+                </div>
+                <div style="font-size: 12px; color: var(--text-muted);" id="lastSyncTime">
+                    Terakhir sync: -
+                </div>
+            </div>
+
+            <!-- Statistik Ringkas -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #fef3c7; color: #b45309;">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                        </svg>
+                    </div>
+                    <div class="stat-info">
+                        <span>Folder Proyek</span>
+                        <strong id="statFolders">0</strong>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #dbeafe; color: #1d4ed8;">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                        </svg>
+                    </div>
+                    <div class="stat-info">
+                        <span>File di Lokasi Ini</span>
+                        <strong id="statFiles">0</strong>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #dcfce7; color: #15803d;">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                            <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+                            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+                        </svg>
+                    </div>
+                    <div class="stat-info">
+                        <span>Total Ukuran File</span>
+                        <strong id="statSize">0 KB</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Toolbar Breadcrumb & Filter -->
+            <div class="explorer-toolbar">
+                <nav class="breadcrumb-nav" id="breadcrumbNav">
+                    <!-- Diisi otomatis via JS -->
+                </nav>
+
+                <div class="filter-controls">
+                    <div class="search-box">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input type="text" id="searchInput" placeholder="Cari nama file atau folder proyek...">
+                    </div>
+
+                    <select class="filter-select" id="typeFilter">
+                        <option value="all">Semua Tipe</option>
+                        <option value="folder">Folder Proyek</option>
+                        <option value="pdf">PDF / Dokumen</option>
+                        <option value="image">Gambar</option>
+                        <option value="sheet">Excel / Spreadsheet</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Tabel Daftar Folder Proyek & File -->
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 42%;">Nama Folder Proyek / File</th>
+                            <th style="width: 14%;">Ukuran / Tipe</th>
+                            <th style="width: 22%;">Detail Tanggal</th>
+                            <th style="width: 22%; text-align: right;">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="driveTableBody">
+                        <tr>
+                            <td colspan="4">
+                                <div class="empty-state">
+                                    <h3>Memuat data dari Google Drive...</h3>
+                                    <p>Mohon tunggu sebentar.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <!-- ==========================================================================
+         MODAL 1: BUAT FOLDER PROYEK BARU
+         ========================================================================== -->
+    <div class="modal-backdrop" id="newFolderModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>📁 Tambah Folder Proyek Baru</h3>
+                <button type="button" class="modal-close" data-close="newFolderModal">✕</button>
+            </div>
+            <form id="newFolderForm">
+                <div class="modal-body">
+                    <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 14px;">
+                        Folder proyek baru akan dibuat di dalam: <strong id="newFolderTargetLabel" style="color: var(--text-primary);">Drive Berbagi Data</strong>
+                    </p>
+                    <div class="login-group" style="margin-bottom: 0;">
+                        <label for="folderNameInput">Nama Folder Proyek</label>
+                        <div class="login-input-shell">
+                            <input type="text" id="folderNameInput" placeholder="Contoh: Proyek Gedung A - 2026" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-close="newFolderModal">Batal</button>
+                    <button type="submit" class="btn btn-primary" id="btnSubmitFolder">Buat Folder Proyek</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         MODAL 2: UPLOAD FILE KE GOOGLE DRIVE / FOLDER PROYEK
+         ========================================================================== -->
+    <div class="modal-backdrop" id="uploadModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>⬆️ Upload File ke Google Drive</h3>
+                <button type="button" class="modal-close" data-close="uploadModal">✕</button>
+            </div>
+            <div class="modal-body">
+                <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 14px;">
+                    Tujuan penyimpanan: <strong id="uploadTargetLabel" style="color: var(--amber-deep);">Drive Berbagi Data</strong>
+                </p>
+
+                <div class="dropzone" id="dropzone">
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" style="margin: 0 auto 8px; display: block;">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    <p style="font-weight: 700; font-size: 14px; color: var(--text-primary);">Klik untuk memilih file atau seret file ke sini</p>
+                    <p style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Mendukung PDF, Gambar, Word, Excel, CAD, ZIP (Maks. 25 MB/file)</p>
+                    <input type="file" id="filePickerInput" multiple hidden>
+                </div>
+
+                <div class="upload-file-list" id="uploadQueueList"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-close="uploadModal">Tutup</button>
+                <button type="button" class="btn btn-primary" id="btnStartUpload" disabled>Mulai Upload</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         MODAL 3: PREVIEW FILE LANGSUNG DI WEB
+         ========================================================================== -->
+    <div class="modal-backdrop" id="previewModal">
+        <div class="modal-card is-preview">
+            <div class="modal-header">
+                <h3 id="previewModalTitle">Preview File</h3>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <a id="previewDownloadBtn" href="#" target="_blank" class="btn btn-primary btn-sm">Download</a>
+                    <button type="button" class="modal-close" data-close="previewModal">✕</button>
+                </div>
+            </div>
+            <div class="modal-body is-preview-body">
+                <iframe id="previewIframe" src="about:blank" allow="autoplay"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifikasi -->
+    <div class="toast" id="toastBox"></div>
+
+    <script>
+        /* ==========================================================================
+           KONFIGURASI UTAMA (WAJIB DIISI URL GOOGLE APPS SCRIPT ANDA)
+           ========================================================================== */
+        const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwNGU82STWNgg_zj4e29ZtXgkpEz33KYAmToxYGfWlGR3YkdoJa0aqj-HLQTAFGM8Q/exec";
+        const ROOT_FOLDER_ID = "1BCou9piJBm5pE4ZogRs0ijJqUokBwjry";
+        const AUTH_USER = "cas";
+        const AUTH_PASS = "cas";
+
+        /* ==========================================================================
+           STATE APLIKASI
+           ========================================================================== */
+        let currentFolderId = ROOT_FOLDER_ID;
+        let folderHistory = [{ id: ROOT_FOLDER_ID, name: "Drive Berbagi Data" }];
+        let currentItems = [];
+        let selectedUploadFiles = [];
+
+        /* ==========================================================================
+           1. LOGIKA LAMP LOGIN GATEWAY (TARIK TALI & KLIK KAP LAMPU)
+           ========================================================================== */
+        const lampGateway = document.getElementById("lampGateway");
+        const appShell = document.getElementById("appShell");
+        const shadeAssembly = document.getElementById("shadeAssembly");
+        const pullCordGroup = document.getElementById("pullCordGroup");
+        const lampHintCaption = document.getElementById("lampHintCaption");
+        const cordLine = document.getElementById("cordLine");
+        const cordKnob = document.getElementById("cordKnob");
+        const cordKnobInner = document.getElementById("cordKnobInner");
+
+        function toggleLampState() {
+            const isDark = lampGateway.classList.toggle("is-dark");
+            shadeAssembly.style.transform = "rotate(-4deg)";
+            setTimeout(() => { shadeAssembly.style.transform = "rotate(0deg)"; }, 220);
+
+            lampHintCaption.textContent = isDark
+                ? "🌑 Lampu mati — tarik tali atau klik kap lampu untuk menyalakan"
+                : "💡 Tarik tali atau klik kap lampu untuk mematikan / menyalakan";
+        }
+
+        shadeAssembly.addEventListener("click", toggleLampState);
+        lampHintCaption.addEventListener("click", toggleLampState);
+
+        // Interaksi Tarik Tali Lampu (Drag ke bawah)
+        let isPulling = false;
+        let startY = 0;
+
+        pullCordGroup.addEventListener("pointerdown", (e) => {
+            isPulling = true;
+            startY = e.clientY;
+            pullCordGroup.setPointerCapture(e.pointerId);
+        });
+
+        pullCordGroup.addEventListener("pointermove", (e) => {
+            if (!isPulling) return;
+            const deltaY = Math.max(0, Math.min(42, e.clientY - startY));
+            const newY = 190 + deltaY;
+            cordLine.setAttribute("y2", newY - 4);
+            cordKnob.setAttribute("cy", newY);
+            cordKnobInner.setAttribute("cy", newY);
+        });
+
+        pullCordGroup.addEventListener("pointerup", (e) => {
+            if (!isPulling) return;
+            const deltaY = e.clientY - startY;
+            isPulling = false;
+            cordLine.setAttribute("y2", 186);
+            cordKnob.setAttribute("cy", 190);
+            cordKnobInner.setAttribute("cy", 190);
+
+            // Jika ditarik ke bawah atau diklik, ubah status lampu
+            if (deltaY > 12 || Math.abs(deltaY) < 5) {
+                toggleLampState();
+            }
+        });
+
+        // Toggle Password Visibility
+        const passwordInput = document.getElementById("passwordInput");
+        document.getElementById("togglePwBtn").addEventListener("click", () => {
+            passwordInput.type = passwordInput.type === "password" ? "text" : "password";
+        });
+
+        // Proses Form Login
+        const loginForm = document.getElementById("loginForm");
+        const loginAlert = document.getElementById("loginAlert");
+
+        function enterWorkspace() {
+            lampGateway.classList.add("is-authenticated");
+            appShell.classList.add("is-visible");
+            renderBreadcrumbs();
+            fetchDriveData(currentFolderId);
+        }
+
+        loginForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const userVal = document.getElementById("usernameInput").value.trim();
+            const passVal = passwordInput.value.trim();
+
+            if (userVal === AUTH_USER && passVal === AUTH_PASS) {
+                loginAlert.classList.remove("visible");
+                if (document.getElementById("rememberMeCheck").checked) {
+                    localStorage.setItem("dbd_auth", "1");
+                }
+                enterWorkspace();
+            } else {
+                loginAlert.classList.remove("visible");
+                void loginAlert.offsetWidth;
+                loginAlert.classList.add("visible");
+            }
+        });
+
+        // Cek sesi tersimpan saat halaman dibuka
+        if (localStorage.getItem("dbd_auth") === "1") {
+            enterWorkspace();
+        }
+
+        // Logout kembali ke Lampu
+        document.getElementById("btnLogout").addEventListener("click", () => {
+            localStorage.removeItem("dbd_auth");
+            appShell.classList.remove("is-visible");
+            lampGateway.classList.remove("is-authenticated");
+            document.getElementById("usernameInput").value = "";
+            passwordInput.value = "";
+            showToast("Anda telah keluar dari sesi.");
+        });
+
+        /* ==========================================================================
+           2. SINKRONISASI & EXPLORER GOOGLE DRIVE
+           ========================================================================== */
+        const driveTableBody = document.getElementById("driveTableBody");
+        const btnSync = document.getElementById("btnSync");
+        const syncStatusDot = document.getElementById("syncStatusDot");
+        const syncStatusText = document.getElementById("syncStatusText");
+        const lastSyncTime = document.getElementById("lastSyncTime");
+
+        function isGasConfigured() {
+            return GAS_WEB_APP_URL && GAS_WEB_APP_URL.startsWith("https://script.google.com/");
+        }
+
+        async function fetchDriveData(folderId) {
+            btnSync.classList.add("is-spinning");
+            driveTableBody.innerHTML = `
+                <tr><td colspan="4">
+                    <div class="empty-state">
+                        <h3>Menyinkronkan data Google Drive...</h3>
+                        <p>Mengambil daftar folder proyek & file terbaru.</p>
+                    </div>
+                </td></tr>`;
+
+            if (!isGasConfigured()) {
+                // Mode Preview Lokal jika URL GAS belum ditempel
+                syncStatusDot.classList.add("is-warning");
+                syncStatusText.innerHTML = `<strong>Mode Demo Aktif:</strong> Tempelkan URL Web App Google Apps Script pada variabel <code>GAS_WEB_APP_URL</code> di <code>index.html</code> untuk koneksi live ke folder Drive Anda.`;
+                setTimeout(() => {
+                    btnSync.classList.remove("is-spinning");
+                    currentItems = getDemoData(folderId);
+                    updateStatsAndRender();
+                    lastSyncTime.textContent = "Terakhir sync: " + formatIndoDate(new Date().toISOString());
+                }, 400);
+                return;
+            }
+
+            try {
+                const url = `${GAS_WEB_APP_URL}?action=list&folderId=${encodeURIComponent(folderId)}&_t=${Date.now()}`;
+                const response = await fetch(url);
+                const result = await response.json();
+
+                if (result.status === "success") {
+                    syncStatusDot.classList.remove("is-warning");
+                    syncStatusText.innerHTML = `<strong>Terhubung ke Google Drive</strong> — Folder ID: <code>${ROOT_FOLDER_ID}</code>`;
+                    currentItems = [...result.folders, ...result.files];
+                    updateStatsAndRender();
+                    lastSyncTime.textContent = "Terakhir sync: " + formatIndoDate(result.syncedAt);
+                } else {
+                    throw new Error(result.message || "Gagal memuat data.");
+                }
+            } catch (err) {
+                syncStatusDot.classList.add("is-warning");
+                syncStatusText.textContent = "Gagal terhubung ke Google Drive: " + err.message;
+                driveTableBody.innerHTML = `
+                    <tr><td colspan="4">
+                        <div class="empty-state">
+                            <h3>Gagal Memuat Data</h3>
+                            <p>${err.message}</p>
+                        </div>
+                    </td></tr>`;
+            } finally {
+                btnSync.classList.remove("is-spinning");
+            }
+        }
+
+        btnSync.addEventListener("click", () => {
+            fetchDriveData(currentFolderId);
+            showToast("Menyinkronkan ulang dengan Google Drive...");
+        });
+
+        function updateStatsAndRender() {
+            const folders = currentItems.filter(i => i.type === "folder");
+            const files = currentItems.filter(i => i.type === "file");
+            const totalBytes = files.reduce((acc, f) => acc + (Number(f.size) || 0), 0);
+
+            document.getElementById("statFolders").textContent = folders.length;
+            document.getElementById("statFiles").textContent = files.length;
+            document.getElementById("statSize").textContent = formatFileSize(totalBytes);
+
+            renderTable();
+        }
+
+        function renderTable() {
+            const keyword = document.getElementById("searchInput").value.toLowerCase().trim();
+            const typeFilter = document.getElementById("typeFilter").value;
+
+            const filtered = currentItems.filter(item => {
+                const matchName = item.name.toLowerCase().includes(keyword);
+                if (!matchName) return false;
+                if (typeFilter === "all") return true;
+                if (typeFilter === "folder") return item.type === "folder";
+                if (item.type === "folder") return false;
+                const mime = (item.mimeType || "").toLowerCase();
+                if (typeFilter === "pdf") return mime.includes("pdf") || mime.includes("document") || mime.includes("word");
+                if (typeFilter === "image") return mime.includes("image");
+                if (typeFilter === "sheet") return mime.includes("sheet") || mime.includes("excel") || mime.includes("csv");
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                driveTableBody.innerHTML = `
+                    <tr><td colspan="4">
+                        <div class="empty-state">
+                            <h3>Belum ada folder proyek atau file di sini</h3>
+                            <p>Klik tombol <strong>+ Folder Proyek</strong> atau <strong>Upload File</strong> di bagian atas untuk menambahkan data.</p>
+                        </div>
+                    </td></tr>`;
+                return;
+            }
+
+            driveTableBody.innerHTML = filtered.map(item => {
+                const isFolder = item.type === "folder";
+                const meta = getFileVisualMeta(item);
+                const createdStr = formatIndoDate(item.createdDate);
+                const updatedStr = formatIndoDate(item.updatedDate);
+
+                if (isFolder) {
+                    return `
+                        <tr>
+                            <td>
+                                <div class="item-name-cell" onclick="openProjectFolder('${item.id}', '${escapeHtml(item.name)}')">
+                                    <div class="file-badge-icon icon-folder">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                            <path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <div class="item-title">${escapeHtml(item.name)}</div>
+                                        <div class="item-sub">Folder Proyek • Klik untuk membuka & upload file ke dalam proyek</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span style="font-weight:700; color:#b45309; font-size:12px;">Folder Proyek</span></td>
+                            <td class="date-cell">
+                                <span>Diubah: ${updatedStr}</span>
+                                <small>Dibuat: ${createdStr}</small>
+                            </td>
+                            <td>
+                                <div class="action-group">
+                                    <button type="button" class="btn btn-amber-soft btn-sm" onclick="openProjectFolder('${item.id}', '${escapeHtml(item.name)}')">
+                                        Buka Folder →
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }
+
+                return `
+                    <tr>
+                        <td>
+                            <div class="item-name-cell" onclick="openPreviewModal('${escapeHtml(item.name)}', '${item.previewUrl}', '${item.downloadUrl}')">
+                                <div class="file-badge-icon ${meta.cls}">${meta.label}</div>
+                                <div>
+                                    <div class="item-title">${escapeHtml(item.name)}</div>
+                                    <div class="item-sub">${meta.desc}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <strong style="font-size:12.5px; color:var(--text-primary);">${formatFileSize(item.size)}</strong>
+                        </td>
+                        <td class="date-cell">
+                            <span>Diubah: ${updatedStr}</span>
+                            <small>Dibuat: ${createdStr}</small>
+                        </td>
+                        <td>
+                            <div class="action-group">
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="openPreviewModal('${escapeHtml(item.name)}', '${item.previewUrl}', '${item.downloadUrl}')" title="Preview File">
+                                    👁️ Preview
+                                </button>
+                                <a href="${item.downloadUrl}" target="_blank" rel="noopener" class="btn btn-primary btn-sm" title="Download File">
+                                    ⬇️ Download
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        document.getElementById("searchInput").addEventListener("input", renderTable);
+        document.getElementById("typeFilter").addEventListener("change", renderTable);
+
+        /* ==========================================================================
+           3. NAVIGASI FOLDER PROYEK (BREADCRUMB)
+           ========================================================================== */
+        function openProjectFolder(folderId, folderName) {
+            currentFolderId = folderId;
+            folderHistory.push({ id: folderId, name: folderName });
+            renderBreadcrumbs();
+            fetchDriveData(folderId);
+        }
+
+        function navigateToBreadcrumb(index) {
+            folderHistory = folderHistory.slice(0, index + 1);
+            const target = folderHistory[index];
+            currentFolderId = target.id;
+            renderBreadcrumbs();
+            fetchDriveData(currentFolderId);
+        }
+
+        function renderBreadcrumbs() {
+            const nav = document.getElementById("breadcrumbNav");
+            nav.innerHTML = folderHistory.map((crumb, idx) => {
+                const isLast = idx === folderHistory.length - 1;
+                const sep = idx > 0 ? `<span style="color:#94a3b8;">/</span>` : "";
+                return `${sep}<button type="button" class="crumb-item ${isLast ? 'is-active' : ''}" onclick="navigateToBreadcrumb(${idx})">
+                    ${idx === 0 ? "🏠" : "📁"} ${escapeHtml(crumb.name)}
+                </button>`;
+            }).join("");
+
+            const currentName = folderHistory[folderHistory.length - 1].name;
+            document.getElementById("newFolderTargetLabel").textContent = currentName;
+            document.getElementById("uploadTargetLabel").textContent = currentName;
+        }
+
+        /* ==========================================================================
+           4. TAMBAH FOLDER PROYEK BARU
+           ========================================================================== */
+        document.getElementById("btnOpenNewFolder").addEventListener("click", () => {
+            document.getElementById("folderNameInput").value = "";
+            openModal("newFolderModal");
+            setTimeout(() => document.getElementById("folderNameInput").focus(), 80);
+        });
+
+        document.getElementById("newFolderForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const folderName = document.getElementById("folderNameInput").value.trim();
+            if (!folderName) return;
+
+            const btnSubmit = document.getElementById("btnSubmitFolder");
+            btnSubmit.disabled = true;
+            btnSubmit.textContent = "Membuat folder...";
+
+            if (!isGasConfigured()) {
+                showToast("Mode Demo: Hubungkan URL Apps Script untuk membuat folder asli di Drive.");
+                btnSubmit.disabled = false;
+                btnSubmit.textContent = "Buat Folder Proyek";
+                closeModal("newFolderModal");
+                return;
+            }
+
+            try {
+                const res = await fetch(GAS_WEB_APP_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        action: "createFolder",
+                        parentId: currentFolderId,
+                        folderName: folderName
+                    })
+                });
+                const data = await res.json();
+                if (data.status === "success") {
+                    showToast(`Folder Proyek "${folderName}" berhasil dibuat!`);
+                    closeModal("newFolderModal");
+                    fetchDriveData(currentFolderId);
+                } else {
+                    alert("Gagal membuat folder: " + data.message);
+                }
+            } catch (err) {
+                alert("Terjadi kesalahan jaringan: " + err.message);
+            } finally {
+                btnSubmit.disabled = false;
+                btnSubmit.textContent = "Buat Folder Proyek";
+            }
+        });
+
+        /* ==========================================================================
+           5. UPLOAD FILE (KE ROOT ATAU KE DALAM FOLDER PROYEK)
+           ========================================================================== */
+        const dropzone = document.getElementById("dropzone");
+        const filePickerInput = document.getElementById("filePickerInput");
+        const uploadQueueList = document.getElementById("uploadQueueList");
+        const btnStartUpload = document.getElementById("btnStartUpload");
+
+        document.getElementById("btnOpenUpload").addEventListener("click", () => {
+            selectedUploadFiles = [];
+            renderUploadQueue();
+            openModal("uploadModal");
+        });
+
+        dropzone.addEventListener("click", () => filePickerInput.click());
+        dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("is-dragover"); });
+        dropzone.addEventListener("dragleave", () => dropzone.classList.remove("is-dragover"));
+        dropzone.addEventListener("drop", (e) => {
+            e.preventDefault();
+            dropzone.classList.remove("is-dragover");
+            addFilesToQueue(Array.from(e.dataTransfer.files));
+        });
+
+        filePickerInput.addEventListener("change", (e) => {
+            addFilesToQueue(Array.from(e.target.files));
+            filePickerInput.value = "";
+        });
+
+        function addFilesToQueue(files) {
+            files.forEach(file => {
+                if (file.size > 25 * 1024 * 1024) {
+                    showToast(`File "${file.name}" melebihi batas 25 MB.`);
+                    return;
+                }
+                selectedUploadFiles.push(file);
+            });
+            renderUploadQueue();
+        }
+
+        function renderUploadQueue() {
+            btnStartUpload.disabled = selectedUploadFiles.length === 0;
+            btnStartUpload.textContent = selectedUploadFiles.length > 0
+                ? `Upload ${selectedUploadFiles.length} File ke Drive`
+                : "Mulai Upload";
+
+            uploadQueueList.innerHTML = selectedUploadFiles.map((f, idx) => `
+                <div class="upload-queue-item" id="queue-item-${idx}">
+                    <span style="font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:72%;">
+                        📄 ${escapeHtml(f.name)} (${formatFileSize(f.size)})
+                    </span>
+                    <span id="queue-status-${idx}" style="font-size:11.5px; color:var(--text-muted); font-weight:700;">Siap</span>
+                </div>
+            `).join("");
+        }
+
+        btnStartUpload.addEventListener("click", async () => {
+            if (!isGasConfigured()) {
+                showToast("Mode Demo: Pasang URL Apps Script untuk upload file ke Google Drive.");
+                return;
+            }
+
+            btnStartUpload.disabled = true;
+            btnStartUpload.textContent = "Mengunggah...";
+
+            for (let i = 0; i < selectedUploadFiles.length; i++) {
+                const file = selectedUploadFiles[i];
+                const statusEl = document.getElementById(`queue-status-${i}`);
+                statusEl.textContent = "Uploading...";
+                statusEl.style.color = "#d97706";
+
+                try {
+                    const base64Data = await fileToBase64(file);
+                    const res = await fetch(GAS_WEB_APP_URL, {
+                        method: "POST",
+                        headers: { "Content-Type": "text/plain;charset=utf-8" },
+                        body: JSON.stringify({
+                            action: "uploadFile",
+                            parentId: currentFolderId,
+                            fileName: file.name,
+                            mimeType: file.type || "application/octet-stream",
+                            base64Data: base64Data
+                        })
+                    });
+                    const result = await res.json();
+                    if (result.status === "success") {
+                        statusEl.textContent = "✓ Selesai";
+                        statusEl.style.color = "#15803d";
+                    } else {
+                        statusEl.textContent = "✕ Gagal";
+                        statusEl.style.color = "#dc2626";
+                    }
+                } catch (err) {
+                    statusEl.textContent = "✕ Error";
+                    statusEl.style.color = "#dc2626";
+                }
+            }
+
+            showToast("Proses upload selesai!");
+            setTimeout(() => {
+                closeModal("uploadModal");
+                fetchDriveData(currentFolderId);
+            }, 700);
+        });
+
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const base64 = reader.result.split(",")[1];
+                    resolve(base64);
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        /* ==========================================================================
+           6. PREVIEW FILE DI DALAM WEB
+           ========================================================================== */
+        function openPreviewModal(fileName, previewUrl, downloadUrl) {
+            document.getElementById("previewModalTitle").textContent = "Preview: " + fileName;
+            document.getElementById("previewDownloadBtn").href = downloadUrl;
+            document.getElementById("previewIframe").src = previewUrl;
+            openModal("previewModal");
+        }
+
+        /* ==========================================================================
+           7. HELPER FUNCTIONS (MODAL, FORMAT TANGGAL, UKURAN, IKON)
+           ========================================================================== */
+        function openModal(id) {
+            document.getElementById(id).classList.add("is-open");
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove("is-open");
+            if (id === "previewModal") {
+                document.getElementById("previewIframe").src = "about:blank";
+            }
+        }
+
+        document.querySelectorAll("[data-close]").forEach(btn => {
+            btn.addEventListener("click", () => closeModal(btn.getAttribute("data-close")));
+        });
+
+        function showToast(msg) {
+            const toast = document.getElementById("toastBox");
+            toast.textContent = msg;
+            toast.classList.add("is-shown");
+            setTimeout(() => toast.classList.remove("is-shown"), 3200);
+        }
+
+        function formatIndoDate(isoStr) {
+            if (!isoStr) return "-";
+            const d = new Date(isoStr);
+            return d.toLocaleDateString("id-ID", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric",
+                hour: "2-digit",
+                minute: "2-digit"
+            }) + " WIB";
+        }
+
+        function formatFileSize(bytes) {
+            if (!bytes || bytes === 0) return "0 KB";
+            const k = 1024;
+            const sizes = ["Bytes", "KB", "MB", "GB"];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
+        }
+
+        function getFileVisualMeta(item) {
+            const mime = (item.mimeType || "").toLowerCase();
+            const name = item.name.toLowerCase();
+            if (mime.includes("pdf") || name.endsWith(".pdf")) return { cls: "icon-pdf", label: "PDF", desc: "Dokumen PDF" };
+            if (mime.includes("image") || /\.(jpg|jpeg|png|webp|gif)$/.test(name)) return { cls: "icon-img", label: "IMG", desc: "File Gambar" };
+            if (mime.includes("sheet") || mime.includes("excel") || /\.(xlsx|xls|csv)$/.test(name)) return { cls: "icon-sheet", label: "XLS", desc: "Spreadsheet / Excel" };
+            if (mime.includes("document") || mime.includes("word") || /\.(docx|doc)$/.test(name)) return { cls: "icon-doc", label: "DOC", desc: "Dokumen Teks" };
+            if (/\.(dwg|dxf)$/.test(name)) return { cls: "icon-other", label: "CAD", desc: "Gambar Teknik CAD" };
+            return { cls: "icon-other", label: "FILE", desc: "File Umum" };
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, s => ({
+                "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+            }[s]));
+        }
+
+        function getDemoData(folderId) {
+            const now = new Date().toISOString();
+            if (folderId !== ROOT_FOLDER_ID) {
+                return [
+                    {
+                        id: "demo-file-1",
+                        name: "Contoh_Dokumen_Proyek.pdf",
+                        type: "file",
+                        mimeType: "application/pdf",
+                        size: 1450200,
+                        createdDate: now,
+                        updatedDate: now,
+                        previewUrl: "https://drive.google.com/file/d/1BCou9piJBm5pE4ZogRs0ijJqUokBwjry/preview",
+                        downloadUrl: "#"
+                    }
+                ];
+            }
+            return [
+                {
+                    id: "demo-folder-1",
+                    name: "Proyek Instalasi Sound System 2026",
+                    type: "folder",
+                    createdDate: now,
+                    updatedDate: now
+                },
+                {
+                    id: "demo-file-root",
+                    name: "Panduan_Penggunaan_Drive_Berbagi.pdf",
+                    type: "file",
+                    mimeType: "application/pdf",
+                    size: 842000,
+                    createdDate: now,
+                    updatedDate: now,
+                    previewUrl: "https://drive.google.com/file/d/1BCou9piJBm5pE4ZogRs0ijJqUokBwjry/preview",
+                    downloadUrl: "#"
+                }
+            ];
+        }
+    </script>
+</body>
+</html>
