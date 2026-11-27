@@ -277,7 +277,6 @@
             transform: translateY(-1px);
         }
 
-        /* Bright Glassmorphic Login Panel Card */
         .login-panel-card {
             position: relative;
             z-index: 6;
@@ -498,9 +497,32 @@
             display: none;
             min-height: 100vh;
             flex-direction: column;
+            position: relative;
         }
 
         .app-shell.is-visible {
+            display: flex;
+        }
+
+        /* Full-Page Drag & Drop Overlay */
+        .fullpage-drop-overlay {
+            position: fixed;
+            inset: 14px;
+            z-index: 450;
+            background: rgba(255, 251, 235, 0.92);
+            backdrop-filter: blur(8px);
+            border: 3px dashed var(--amber-primary);
+            border-radius: 24px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            text-align: center;
+            padding: 32px;
+            pointer-events: none;
+        }
+
+        .fullpage-drop-overlay.is-active {
             display: flex;
         }
 
@@ -567,7 +589,7 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
+            gap: 7px;
             padding: 9px 15px;
             border-radius: 10px;
             font-size: 13px;
@@ -578,12 +600,17 @@
             text-decoration: none;
         }
 
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
         .btn-primary {
             background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
             color: #ffffff;
             box-shadow: 0 4px 14px rgba(245, 158, 11, 0.28);
         }
-        .btn-primary:hover {
+        .btn-primary:hover:not(:disabled) {
             filter: brightness(1.06);
             transform: translateY(-1px);
         }
@@ -594,7 +621,7 @@
             border-color: var(--border-crisp);
             box-shadow: var(--shadow-xs);
         }
-        .btn-secondary:hover {
+        .btn-secondary:hover:not(:disabled) {
             background: #f8fafc;
             border-color: #cbd5e1;
         }
@@ -604,7 +631,7 @@
             color: var(--amber-deep);
             border-color: rgba(245, 158, 11, 0.35);
         }
-        .btn-amber-soft:hover {
+        .btn-amber-soft:hover:not(:disabled) {
             background: #fde68a;
         }
 
@@ -613,12 +640,12 @@
             color: #b91c1c;
             border-color: #fecaca;
         }
-        .btn-danger-soft:hover {
+        .btn-danger-soft:hover:not(:disabled) {
             background: #fee2e2;
         }
 
         .btn-sm {
-            padding: 6px 11px;
+            padding: 6px 10px;
             font-size: 12px;
             border-radius: 8px;
         }
@@ -631,11 +658,10 @@
             max-width: 1280px;
             width: 100%;
             margin: 0 auto;
-            padding: 24px 28px 48px;
+            padding: 24px 28px 64px;
             flex: 1;
         }
 
-        /* Status & Config Banner */
         .sync-status-bar {
             display: flex;
             align-items: center;
@@ -671,7 +697,6 @@
             box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.2);
         }
 
-        /* Stats Row */
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -717,7 +742,6 @@
             margin-top: 2px;
         }
 
-        /* Breadcrumb & Search Toolbar */
         .explorer-toolbar {
             background: #ffffff;
             border: 1px solid var(--border-crisp);
@@ -810,11 +834,24 @@
             cursor: pointer;
         }
 
-        /* File & Project Folder Table */
+        /* Drag & Drop Inline Banner inside Folder */
+        .folder-drop-hint {
+            background: #fffbeb;
+            border-left: 1px solid var(--border-crisp);
+            border-right: 1px solid var(--border-crisp);
+            padding: 10px 20px;
+            font-size: 12.5px;
+            color: var(--amber-deep);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
         .table-wrapper {
             background: #ffffff;
             border: 1px solid var(--border-crisp);
-            border-top: none;
             border-radius: 0 0 16px 16px;
             overflow-x: auto;
             box-shadow: var(--shadow-md);
@@ -873,19 +910,38 @@
             flex-shrink: 0;
             font-weight: 800;
             font-size: 11px;
+            position: relative;
         }
 
         .icon-folder { background: #fef3c7; color: #b45309; }
+        .icon-folder.is-locked { background: #fee2e2; color: #b91c1c; }
         .icon-pdf { background: #fee2e2; color: #dc2626; }
         .icon-img { background: #f3e8ff; color: #7e22ce; }
         .icon-sheet { background: #dcfce7; color: #15803d; }
         .icon-doc { background: #dbeafe; color: #1d4ed8; }
         .icon-other { background: #f1f5f9; color: #475569; }
 
+        .lock-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+            font-size: 10.5px;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 99px;
+            margin-left: 6px;
+        }
+
         .item-title {
             font-weight: 700;
             color: var(--text-primary);
             word-break: break-word;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
         }
 
         .item-name-cell:hover .item-title {
@@ -915,7 +971,7 @@
             display: flex;
             align-items: center;
             justify-content: flex-end;
-            gap: 7px;
+            gap: 6px;
             flex-wrap: nowrap;
         }
 
@@ -932,7 +988,69 @@
         }
 
         /* ==========================================================================
-           5. MODALS (UPLOAD, NEW FOLDER, PREVIEW)
+           5. CUSTOM RIGHT-CLICK CONTEXT MENU
+           ========================================================================== */
+        .context-menu {
+            position: fixed;
+            z-index: 800;
+            min-width: 215px;
+            background: #ffffff;
+            border: 1px solid var(--border-crisp);
+            border-radius: 14px;
+            box-shadow: 0 18px 40px rgba(15, 23, 42, 0.18);
+            padding: 6px;
+            display: none;
+        }
+
+        .context-menu.is-open {
+            display: block;
+        }
+
+        .ctx-header {
+            padding: 7px 12px;
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--text-muted);
+            border-bottom: 1px solid #f1f5f9;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 220px;
+        }
+
+        .ctx-item {
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            border: none;
+            padding: 9px 12px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            transition: background 0.12s ease;
+        }
+
+        .ctx-item:hover {
+            background: var(--amber-soft);
+            color: var(--amber-deep);
+        }
+
+        .ctx-item.is-danger {
+            color: #dc2626;
+        }
+        .ctx-item.is-danger:hover {
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+
+        /* ==========================================================================
+           6. MODALS & LIVE UPLOAD PROGRESS WIDGET
            ========================================================================== */
         .modal-backdrop {
             position: fixed;
@@ -954,7 +1072,7 @@
             background: #ffffff;
             border-radius: 20px;
             width: 100%;
-            max-width: 520px;
+            max-width: 500px;
             box-shadow: 0 25px 60px rgba(15, 23, 42, 0.25);
             overflow: hidden;
             border: 1px solid var(--border-crisp);
@@ -1015,6 +1133,20 @@
             display: block;
         }
 
+        .hint-banner {
+            background: #fffbeb;
+            border: 1px solid rgba(245, 158, 11, 0.38);
+            color: #92400e;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 12.5px;
+            font-weight: 700;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
         .dropzone {
             border: 2px dashed #cbd5e1;
             border-radius: 14px;
@@ -1030,25 +1162,6 @@
             background: #fffbeb;
         }
 
-        .upload-file-list {
-            margin-top: 14px;
-            max-height: 160px;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .upload-queue-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            background: var(--bg-input);
-            padding: 8px 12px;
-            border-radius: 9px;
-            font-size: 12.5px;
-        }
-
         .modal-footer {
             padding: 14px 22px;
             background: #f8fafc;
@@ -1059,11 +1172,77 @@
             gap: 10px;
         }
 
+        /* Floating Upload Progress Panel (Bottom Right) */
+        .upload-progress-dock {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 750;
+            width: 360px;
+            max-width: calc(100vw - 32px);
+            background: #ffffff;
+            border: 1px solid var(--border-crisp);
+            border-radius: 16px;
+            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.22);
+            display: none;
+            overflow: hidden;
+        }
+
+        .upload-progress-dock.is-open {
+            display: block;
+        }
+
+        .dock-head {
+            background: #0f172a;
+            color: #ffffff;
+            padding: 12px 16px;
+            font-size: 13px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .dock-body {
+            padding: 12px 16px;
+            max-height: 240px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .dock-item {
+            font-size: 12px;
+        }
+
+        .dock-item-top {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #f59e0b, #ea580c);
+            transition: width 0.2s ease;
+        }
+
         /* Toast Notification */
         .toast {
             position: fixed;
             bottom: 24px;
-            right: 24px;
+            left: 24px;
             z-index: 900;
             background: #0f172a;
             color: #ffffff;
@@ -1072,7 +1251,7 @@
             font-size: 13px;
             font-weight: 600;
             box-shadow: 0 14px 30px rgba(15, 23, 42, 0.25);
-            transform: translateY(120%);
+            transform: translateY(130%);
             opacity: 0;
             transition: all 0.3s var(--ease-out-expo);
         }
@@ -1082,7 +1261,6 @@
             opacity: 1;
         }
 
-        /* Responsive */
         @media (max-width: 860px) {
             .lamp-stage-wrapper {
                 grid-template-columns: 1fr;
@@ -1115,37 +1293,28 @@
         <div class="gateway-ambient-orb gateway-orb-2"></div>
 
         <div class="lamp-stage-wrapper">
-            <!-- Kolom Kiri: Lampu Lantai Interaktif -->
             <div class="lamp-visual-col">
                 <div class="lamp-halo"></div>
                 <div class="lamp-beam"></div>
 
                 <svg class="floor-lamp-svg" viewBox="0 0 220 380" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <!-- Bayangan Alas Lampu -->
                     <ellipse cx="110" cy="364" rx="54" ry="8" fill="rgba(15, 23, 42, 0.16)" />
-                    <!-- Alas Kaki Lampu -->
                     <path d="M72 360 C72 348, 148 348, 148 360 Z" fill="#334155" />
                     <rect x="84" y="356" width="52" height="6" rx="3" fill="#1e293b" />
-                    <!-- Tiang Lampu -->
                     <rect x="106" y="128" width="8" height="226" rx="4" fill="#475569" />
                     <rect x="108" y="128" width="3" height="226" fill="#94a3b8" opacity="0.5" />
 
-                    <!-- Tali Tarikan Lampu (Pull Cord) -->
                     <g class="pull-cord-group" id="pullCordGroup">
                         <line id="cordLine" x1="142" y1="126" x2="142" y2="186" stroke="#d97706" stroke-width="2.5" stroke-linecap="round" />
                         <circle class="cord-pulse-ring" cx="142" cy="190" r="14" stroke="#fbbf24" stroke-width="2" />
                         <circle id="cordKnob" cx="142" cy="190" r="7" fill="#f59e0b" />
                         <circle id="cordKnobInner" cx="142" cy="190" r="3" fill="#fef3c7" />
-                        <!-- Area sentuh transparan lebih luas agar mudah ditarik -->
                         <rect x="122" y="126" width="40" height="90" fill="transparent" />
                     </g>
 
-                    <!-- Kap & Bohlam Lampu -->
                     <g class="shade-assembly" id="shadeAssembly">
-                        <!-- Cahaya Bohlam -->
                         <ellipse class="bulb-core" cx="110" cy="130" rx="22" ry="12" fill="#fef08a" />
                         <circle class="bulb-core" cx="110" cy="126" r="12" fill="#ffffff" />
-                        <!-- Kap Lampu -->
                         <path class="shade-body" d="M64 46 L156 46 L176 128 L44 128 Z" fill="#f59e0b" stroke="#d97706" stroke-width="2.5" stroke-linejoin="round" />
                         <ellipse cx="110" cy="46" rx="46" ry="7" fill="#fbbf24" />
                     </g>
@@ -1156,7 +1325,6 @@
                 </button>
             </div>
 
-            <!-- Kolom Kanan: Kartu Form Login -->
             <div class="login-panel-card">
                 <div class="login-brand-header">
                     <div class="drive-brand-pill">
@@ -1232,6 +1400,21 @@
          WORKSPACE UTAMA: DRIVE BERBAGI DATA
          ========================================================================== -->
     <div class="app-shell" id="appShell">
+        <!-- Overlay Drag & Drop Langsung Ke Folder Aktif -->
+        <div class="fullpage-drop-overlay" id="fullpageDropOverlay">
+            <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2" style="margin-bottom: 14px;">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            <h2 style="font-size: 22px; font-weight: 800; color: var(--text-primary); margin-bottom: 6px;">
+                Lepaskan File di Sini untuk Langsung Upload
+            </h2>
+            <p style="font-size: 14px; color: var(--amber-deep); font-weight: 700;" id="dropOverlayTargetText">
+                Folder Tujuan: Drive Berbagi Data (Tanpa Batas Ukuran File)
+            </p>
+        </div>
+
         <header class="topbar">
             <div class="topbar-inner">
                 <div class="brand-block">
@@ -1287,18 +1470,16 @@
         </header>
 
         <main class="main-container">
-            <!-- Status Sinkronisasi -->
             <div class="sync-status-bar">
                 <div class="sync-indicator">
                     <span class="status-dot" id="syncStatusDot"></span>
-                    <span id="syncStatusText">Memeriksa koneksi Google Drive...</span>
+                    <span id="syncStatusText">Menghubungkan ke Google Drive...</span>
                 </div>
                 <div style="font-size: 12px; color: var(--text-muted);" id="lastSyncTime">
                     Terakhir sync: -
                 </div>
             </div>
 
-            <!-- Statistik Ringkas -->
             <div class="stats-grid">
                 <div class="stat-card">
                     <div class="stat-icon" style="background: #fef3c7; color: #b45309;">
@@ -1340,11 +1521,8 @@
                 </div>
             </div>
 
-            <!-- Toolbar Breadcrumb & Filter -->
             <div class="explorer-toolbar">
-                <nav class="breadcrumb-nav" id="breadcrumbNav">
-                    <!-- Diisi otomatis via JS -->
-                </nav>
+                <nav class="breadcrumb-nav" id="breadcrumbNav"></nav>
 
                 <div class="filter-controls">
                     <div class="search-box">
@@ -1365,15 +1543,20 @@
                 </div>
             </div>
 
-            <!-- Tabel Daftar Folder Proyek & File -->
-            <div class="table-wrapper">
+            <!-- Info Drag & Drop Langsung & Klik Kanan -->
+            <div class="folder-drop-hint">
+                <span>⚡ <strong>Tips Cepat:</strong> Seret (Drag & Drop) file langsung ke tabel di bawah ini untuk upload otomatis tanpa batas 25MB.</span>
+                <span>🖱️ <strong>Klik Kanan</strong> pada folder untuk mengunci / menghapus.</span>
+            </div>
+
+            <div class="table-wrapper" id="tableDropArea">
                 <table>
                     <thead>
                         <tr>
-                            <th style="width: 42%;">Nama Folder Proyek / File</th>
-                            <th style="width: 14%;">Ukuran / Tipe</th>
-                            <th style="width: 22%;">Detail Tanggal</th>
-                            <th style="width: 22%; text-align: right;">Aksi</th>
+                            <th style="width: 40%;">Nama Folder Proyek / File</th>
+                            <th style="width: 13%;">Ukuran / Tipe</th>
+                            <th style="width: 21%;">Detail Tanggal</th>
+                            <th style="width: 26%; text-align: right;">Aksi</th>
                         </tr>
                     </thead>
                     <tbody id="driveTableBody">
@@ -1389,6 +1572,14 @@
                 </table>
             </div>
         </main>
+    </div>
+
+    <!-- ==========================================================================
+         CONTEXT MENU KLIK KANAN (FOLDER & FILE)
+         ========================================================================== -->
+    <div class="context-menu" id="contextMenu">
+        <div class="ctx-header" id="ctxHeaderTitle">Menu Item</div>
+        <div id="ctxMenuItems"></div>
     </div>
 
     <!-- ==========================================================================
@@ -1421,41 +1612,82 @@
     </div>
 
     <!-- ==========================================================================
-         MODAL 2: UPLOAD FILE KE GOOGLE DRIVE / FOLDER PROYEK
+         MODAL 2: KUNCI / BUKA KUNCI FOLDER (PASSWORD: casrudin)
          ========================================================================== -->
-    <div class="modal-backdrop" id="uploadModal">
+    <div class="modal-backdrop" id="folderLockModal">
         <div class="modal-card">
             <div class="modal-header">
-                <h3>⬆️ Upload File ke Google Drive</h3>
-                <button type="button" class="modal-close" data-close="uploadModal">✕</button>
+                <h3 id="lockModalTitle">🔒 Kunci Folder Proyek</h3>
+                <button type="button" class="modal-close" data-close="folderLockModal">✕</button>
             </div>
-            <div class="modal-body">
-                <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 14px;">
-                    Tujuan penyimpanan: <strong id="uploadTargetLabel" style="color: var(--amber-deep);">Drive Berbagi Data</strong>
-                </p>
+            <form id="folderLockForm">
+                <div class="modal-body">
+                    <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 12px;" id="lockModalDesc">
+                        Masukkan password untuk mengamankan folder ini.
+                    </p>
 
-                <div class="dropzone" id="dropzone">
-                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" style="margin: 0 auto 8px; display: block;">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                        <polyline points="17 8 12 3 7 8"></polyline>
-                        <line x1="12" y1="3" x2="12" y2="15"></line>
-                    </svg>
-                    <p style="font-weight: 700; font-size: 14px; color: var(--text-primary);">Klik untuk memilih file atau seret file ke sini</p>
-                    <p style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Mendukung PDF, Gambar, Word, Excel, CAD, ZIP (Maks. 25 MB/file)</p>
-                    <input type="file" id="filePickerInput" multiple hidden>
+                    <div class="hint-banner">
+                        <span>💡</span>
+                        <span>Hint: <strong>Tanyakan cas untuk membukanya!</strong></span>
+                    </div>
+
+                    <div class="login-alert" id="lockModalAlert">
+                        Password salah! Tanyakan cas untuk membukanya!
+                    </div>
+
+                    <div class="login-group" style="margin-bottom: 0;">
+                        <label for="folderLockPasswordInput">Password Folder</label>
+                        <div class="login-input-shell">
+                            <input type="password" id="folderLockPasswordInput" placeholder="Masukkan password folder..." required>
+                        </div>
+                    </div>
                 </div>
-
-                <div class="upload-file-list" id="uploadQueueList"></div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-close="uploadModal">Tutup</button>
-                <button type="button" class="btn btn-primary" id="btnStartUpload" disabled>Mulai Upload</button>
-            </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-close="folderLockModal">Batal</button>
+                    <button type="submit" class="btn btn-primary" id="btnSubmitFolderLock">Konfirmasi</button>
+                </div>
+            </form>
         </div>
     </div>
 
     <!-- ==========================================================================
-         MODAL 3: PREVIEW FILE LANGSUNG DI WEB
+         MODAL 3: KONFIRMASI HAPUS FILE / FOLDER
+         ========================================================================== -->
+    <div class="modal-backdrop" id="deleteConfirmModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>🗑️ Konfirmasi Hapus</h3>
+                <button type="button" class="modal-close" data-close="deleteConfirmModal">✕</button>
+            </div>
+            <form id="deleteConfirmForm">
+                <div class="modal-body">
+                    <p style="font-size: 13.5px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 14px;">
+                        Apakah Anda yakin ingin menghapus <strong id="deleteItemNameLabel" style="color: #dc2626;">item ini</strong>? Item akan dipindahkan ke Trash Google Drive.
+                    </p>
+
+                    <div id="deleteLockedPassBox" style="display: none;">
+                        <div class="hint-banner">
+                            <span>🔒</span>
+                            <span>Folder ini terkunci. Hint: <strong>Tanyakan cas untuk membukanya!</strong></span>
+                        </div>
+                        <div class="login-group" style="margin-bottom: 0;">
+                            <label for="deleteFolderPassInput">Password Folder Terkunci</label>
+                            <div class="login-input-shell">
+                                <input type="password" id="deleteFolderPassInput" placeholder="Masukkan password folder...">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-close="deleteConfirmModal">Batal</button>
+                    <button type="submit" class="btn btn-danger-soft" style="background:#dc2626; color:#fff; border-color:#dc2626;" id="btnConfirmDelete">Ya, Hapus Sekarang</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         MODAL 4: PREVIEW FILE LANGSUNG DI WEB
          ========================================================================== -->
     <div class="modal-backdrop" id="previewModal">
         <div class="modal-card is-preview">
@@ -1472,17 +1704,30 @@
         </div>
     </div>
 
+    <!-- Input File Tersembunyi untuk Tombol Upload File -->
+    <input type="file" id="directFilePickerInput" multiple hidden>
+
+    <!-- Floating Upload Progress Dock (Bottom Right) -->
+    <div class="upload-progress-dock" id="uploadProgressDock">
+        <div class="dock-head">
+            <span id="dockHeaderText">Mengunggah ke Google Drive...</span>
+            <button type="button" id="btnCloseDock" style="background:none; border:none; color:#94a3b8; cursor:pointer; font-weight:800;">✕</button>
+        </div>
+        <div class="dock-body" id="dockProgressBody"></div>
+    </div>
+
     <!-- Toast Notifikasi -->
     <div class="toast" id="toastBox"></div>
 
     <script>
         /* ==========================================================================
-           KONFIGURASI UTAMA (WAJIB DIISI URL GOOGLE APPS SCRIPT ANDA)
+           KONFIGURASI UTAMA (URL APPS SCRIPT SUDAH TERPASANG)
            ========================================================================== */
         const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwNGU82STWNgg_zj4e29ZtXgkpEz33KYAmToxYGfWlGR3YkdoJa0aqj-HLQTAFGM8Q/exec";
         const ROOT_FOLDER_ID = "1BCou9piJBm5pE4ZogRs0ijJqUokBwjry";
         const AUTH_USER = "cas";
         const AUTH_PASS = "cas";
+        const FOLDER_LOCK_PASS = "casrudin";
 
         /* ==========================================================================
            STATE APLIKASI
@@ -1490,7 +1735,9 @@
         let currentFolderId = ROOT_FOLDER_ID;
         let folderHistory = [{ id: ROOT_FOLDER_ID, name: "Drive Berbagi Data" }];
         let currentItems = [];
-        let selectedUploadFiles = [];
+        let unlockedSessionFolders = new Set(); // Menyimpan folder yang sudah dibuka passwordnya di sesi ini
+        let pendingLockContext = null; // { mode: 'open' | 'lock' | 'unlock', folderId, folderName }
+        let pendingDeleteContext = null; // { id, name, type, isLocked }
 
         /* ==========================================================================
            1. LOGIKA LAMP LOGIN GATEWAY (TARIK TALI & KLIK KAP LAMPU)
@@ -1517,7 +1764,6 @@
         shadeAssembly.addEventListener("click", toggleLampState);
         lampHintCaption.addEventListener("click", toggleLampState);
 
-        // Interaksi Tarik Tali Lampu (Drag ke bawah)
         let isPulling = false;
         let startY = 0;
 
@@ -1544,19 +1790,16 @@
             cordKnob.setAttribute("cy", 190);
             cordKnobInner.setAttribute("cy", 190);
 
-            // Jika ditarik ke bawah atau diklik, ubah status lampu
             if (deltaY > 12 || Math.abs(deltaY) < 5) {
                 toggleLampState();
             }
         });
 
-        // Toggle Password Visibility
         const passwordInput = document.getElementById("passwordInput");
         document.getElementById("togglePwBtn").addEventListener("click", () => {
             passwordInput.type = passwordInput.type === "password" ? "text" : "password";
         });
 
-        // Proses Form Login
         const loginForm = document.getElementById("loginForm");
         const loginAlert = document.getElementById("loginAlert");
 
@@ -1585,14 +1828,13 @@
             }
         });
 
-        // Cek sesi tersimpan saat halaman dibuka
         if (localStorage.getItem("dbd_auth") === "1") {
             enterWorkspace();
         }
 
-        // Logout kembali ke Lampu
         document.getElementById("btnLogout").addEventListener("click", () => {
             localStorage.removeItem("dbd_auth");
+            unlockedSessionFolders.clear();
             appShell.classList.remove("is-visible");
             lampGateway.classList.remove("is-authenticated");
             document.getElementById("usernameInput").value = "";
@@ -1609,10 +1851,6 @@
         const syncStatusText = document.getElementById("syncStatusText");
         const lastSyncTime = document.getElementById("lastSyncTime");
 
-        function isGasConfigured() {
-            return GAS_WEB_APP_URL && GAS_WEB_APP_URL.startsWith("https://script.google.com/");
-        }
-
         async function fetchDriveData(folderId) {
             btnSync.classList.add("is-spinning");
             driveTableBody.innerHTML = `
@@ -1623,19 +1861,6 @@
                     </div>
                 </td></tr>`;
 
-            if (!isGasConfigured()) {
-                // Mode Preview Lokal jika URL GAS belum ditempel
-                syncStatusDot.classList.add("is-warning");
-                syncStatusText.innerHTML = `<strong>Mode Demo Aktif:</strong> Tempelkan URL Web App Google Apps Script pada variabel <code>GAS_WEB_APP_URL</code> di <code>index.html</code> untuk koneksi live ke folder Drive Anda.`;
-                setTimeout(() => {
-                    btnSync.classList.remove("is-spinning");
-                    currentItems = getDemoData(folderId);
-                    updateStatsAndRender();
-                    lastSyncTime.textContent = "Terakhir sync: " + formatIndoDate(new Date().toISOString());
-                }, 400);
-                return;
-            }
-
             try {
                 const url = `${GAS_WEB_APP_URL}?action=list&folderId=${encodeURIComponent(folderId)}&_t=${Date.now()}`;
                 const response = await fetch(url);
@@ -1643,7 +1868,7 @@
 
                 if (result.status === "success") {
                     syncStatusDot.classList.remove("is-warning");
-                    syncStatusText.innerHTML = `<strong>Terhubung ke Google Drive</strong> — Folder ID: <code>${ROOT_FOLDER_ID}</code>`;
+                    syncStatusText.innerHTML = `<strong>Terhubung ke Google Drive</strong> — Folder Aktif: <code>${escapeHtml(result.currentFolder.name)}</code>`;
                     currentItems = [...result.folders, ...result.files];
                     updateStatsAndRender();
                     lastSyncTime.textContent = "Terakhir sync: " + formatIndoDate(result.syncedAt);
@@ -1657,7 +1882,7 @@
                     <tr><td colspan="4">
                         <div class="empty-state">
                             <h3>Gagal Memuat Data</h3>
-                            <p>${err.message}</p>
+                            <p>${escapeHtml(err.message)}</p>
                         </div>
                     </td></tr>`;
             } finally {
@@ -1703,32 +1928,38 @@
                 driveTableBody.innerHTML = `
                     <tr><td colspan="4">
                         <div class="empty-state">
-                            <h3>Belum ada folder proyek atau file di sini</h3>
-                            <p>Klik tombol <strong>+ Folder Proyek</strong> atau <strong>Upload File</strong> di bagian atas untuk menambahkan data.</p>
+                            <h3>Folder ini masih kosong</h3>
+                            <p>Seret (drag & drop) file langsung ke sini untuk upload otomatis, atau klik <strong>+ Folder Proyek</strong>.</p>
                         </div>
                     </td></tr>`;
                 return;
             }
 
-            driveTableBody.innerHTML = filtered.map(item => {
+            driveTableBody.innerHTML = filtered.map((item, index) => {
                 const isFolder = item.type === "folder";
-                const meta = getFileVisualMeta(item);
                 const createdStr = formatIndoDate(item.createdDate);
                 const updatedStr = formatIndoDate(item.updatedDate);
 
                 if (isFolder) {
+                    const isLocked = Boolean(item.isLocked);
+                    const isUnlockedInSession = unlockedSessionFolders.has(item.id);
+                    const lockBadge = isLocked
+                        ? `<span class="lock-pill">${isUnlockedInSession ? "🔓 Terbuka Sementara" : "🔒 Terkunci"}</span>`
+                        : "";
+
                     return `
-                        <tr>
+                        <tr oncontextmenu="handleRowContextMenu(event, '${item.id}', 'folder')">
                             <td>
-                                <div class="item-name-cell" onclick="openProjectFolder('${item.id}', '${escapeHtml(item.name)}')">
-                                    <div class="file-badge-icon icon-folder">
-                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                                            <path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/>
-                                        </svg>
+                                <div class="item-name-cell" onclick="handleFolderClick('${item.id}', '${escapeAttr(item.name)}', ${isLocked})">
+                                    <div class="file-badge-icon icon-folder ${isLocked ? 'is-locked' : ''}">
+                                        ${isLocked
+                                            ? `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`
+                                            : `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>`
+                                        }
                                     </div>
                                     <div>
-                                        <div class="item-title">${escapeHtml(item.name)}</div>
-                                        <div class="item-sub">Folder Proyek • Klik untuk membuka & upload file ke dalam proyek</div>
+                                        <div class="item-title">${escapeHtml(item.name)} ${lockBadge}</div>
+                                        <div class="item-sub">${isLocked ? "Folder Terkunci • Klik kanan untuk buka kunci atau masukkan password" : "Folder Proyek • Klik untuk membuka & drag-drop file di dalamnya"}</div>
                                     </div>
                                 </div>
                             </td>
@@ -1739,8 +1970,14 @@
                             </td>
                             <td>
                                 <div class="action-group">
-                                    <button type="button" class="btn btn-amber-soft btn-sm" onclick="openProjectFolder('${item.id}', '${escapeHtml(item.name)}')">
-                                        Buka Folder →
+                                    <button type="button" class="btn btn-amber-soft btn-sm" onclick="handleFolderClick('${item.id}', '${escapeAttr(item.name)}', ${isLocked})">
+                                        ${isLocked && !isUnlockedInSession ? "🔑 Buka" : "Buka →"}
+                                    </button>
+                                    <button type="button" class="btn btn-secondary btn-sm" onclick="promptFolderLockAction('${isLocked ? 'unlock' : 'lock'}', '${item.id}', '${escapeAttr(item.name)}')" title="${isLocked ? 'Buka Kunci Permanen' : 'Kunci Folder'}">
+                                        ${isLocked ? "🔓" : "🔒"}
+                                    </button>
+                                    <button type="button" class="btn btn-danger-soft btn-sm" onclick="promptDeleteItem('${item.id}', '${escapeAttr(item.name)}', 'folder', ${isLocked})" title="Hapus Folder">
+                                        🗑️
                                     </button>
                                 </div>
                             </td>
@@ -1748,10 +1985,11 @@
                     `;
                 }
 
+                const meta = getFileVisualMeta(item);
                 return `
-                    <tr>
+                    <tr oncontextmenu="handleRowContextMenu(event, '${item.id}', 'file')">
                         <td>
-                            <div class="item-name-cell" onclick="openPreviewModal('${escapeHtml(item.name)}', '${item.previewUrl}', '${item.downloadUrl}')">
+                            <div class="item-name-cell" onclick="openPreviewModal('${escapeAttr(item.name)}', '${item.previewUrl}', '${item.downloadUrl}')">
                                 <div class="file-badge-icon ${meta.cls}">${meta.label}</div>
                                 <div>
                                     <div class="item-title">${escapeHtml(item.name)}</div>
@@ -1768,12 +2006,15 @@
                         </td>
                         <td>
                             <div class="action-group">
-                                <button type="button" class="btn btn-secondary btn-sm" onclick="openPreviewModal('${escapeHtml(item.name)}', '${item.previewUrl}', '${item.downloadUrl}')" title="Preview File">
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="openPreviewModal('${escapeAttr(item.name)}', '${item.previewUrl}', '${item.downloadUrl}')" title="Preview File">
                                     👁️ Preview
                                 </button>
                                 <a href="${item.downloadUrl}" target="_blank" rel="noopener" class="btn btn-primary btn-sm" title="Download File">
                                     ⬇️ Download
                                 </a>
+                                <button type="button" class="btn btn-danger-soft btn-sm" onclick="promptDeleteItem('${item.id}', '${escapeAttr(item.name)}', 'file', false)" title="Hapus File">
+                                    🗑️
+                                </button>
                             </div>
                         </td>
                     </tr>
@@ -1785,8 +2026,16 @@
         document.getElementById("typeFilter").addEventListener("change", renderTable);
 
         /* ==========================================================================
-           3. NAVIGASI FOLDER PROYEK (BREADCRUMB)
+           3. NAVIGASI FOLDER & SISTEM KUNCI FOLDER (PASSWORD: casrudin)
            ========================================================================== */
+        function handleFolderClick(folderId, folderName, isLocked) {
+            if (isLocked && !unlockedSessionFolders.has(folderId)) {
+                promptFolderLockAction("open", folderId, folderName);
+                return;
+            }
+            openProjectFolder(folderId, folderName);
+        }
+
         function openProjectFolder(folderId, folderName) {
             currentFolderId = folderId;
             folderHistory.push({ id: folderId, name: folderName });
@@ -1814,11 +2063,224 @@
 
             const currentName = folderHistory[folderHistory.length - 1].name;
             document.getElementById("newFolderTargetLabel").textContent = currentName;
-            document.getElementById("uploadTargetLabel").textContent = currentName;
+            document.getElementById("dropOverlayTargetText").textContent = `Folder Tujuan: ${currentName} (Tanpa Batas Ukuran File)`;
         }
 
+        // Buka Modal Password Kunci Folder
+        function promptFolderLockAction(mode, folderId, folderName) {
+            pendingLockContext = { mode, folderId, folderName };
+            const titleEl = document.getElementById("lockModalTitle");
+            const descEl = document.getElementById("lockModalDesc");
+            const btnEl = document.getElementById("btnSubmitFolderLock");
+            const alertEl = document.getElementById("lockModalAlert");
+            const passInput = document.getElementById("folderLockPasswordInput");
+
+            alertEl.classList.remove("visible");
+            passInput.value = "";
+
+            if (mode === "lock") {
+                titleEl.textContent = "🔒 Kunci Folder Proyek";
+                descEl.innerHTML = `Masukkan password untuk mengunci folder <strong>${escapeHtml(folderName)}</strong>.`;
+                btnEl.textContent = "Kunci Folder Sekarang";
+            } else if (mode === "unlock") {
+                titleEl.textContent = "🔓 Buka Kunci Folder Permanen";
+                descEl.innerHTML = `Masukkan password untuk membuka kunci permanen folder <strong>${escapeHtml(folderName)}</strong>.`;
+                btnEl.textContent = "Buka Kunci Permanen";
+            } else {
+                titleEl.textContent = "🔑 Folder Terkunci";
+                descEl.innerHTML = `Folder <strong>${escapeHtml(folderName)}</strong> dilindungi password. Masukkan password untuk masuk.`;
+                btnEl.textContent = "Buka Folder";
+            }
+
+            openModal("folderLockModal");
+            setTimeout(() => passInput.focus(), 80);
+        }
+
+        document.getElementById("folderLockForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            if (!pendingLockContext) return;
+
+            const passVal = document.getElementById("folderLockPasswordInput").value.trim();
+            const alertEl = document.getElementById("lockModalAlert");
+            const btnEl = document.getElementById("btnSubmitFolderLock");
+
+            if (passVal !== FOLDER_LOCK_PASS) {
+                alertEl.classList.remove("visible");
+                void alertEl.offsetWidth;
+                alertEl.classList.add("visible");
+                return;
+            }
+
+            const { mode, folderId, folderName } = pendingLockContext;
+
+            if (mode === "open") {
+                unlockedSessionFolders.add(folderId);
+                closeModal("folderLockModal");
+                showToast(`Folder "${folderName}" berhasil dibuka.`);
+                openProjectFolder(folderId, folderName);
+                return;
+            }
+
+            btnEl.disabled = true;
+            btnEl.textContent = "Menyimpan...";
+
+            try {
+                const res = await fetch(GAS_WEB_APP_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        action: "toggleFolderLock",
+                        folderId: folderId,
+                        lock: mode === "lock",
+                        password: passVal
+                    })
+                });
+                const data = await res.json();
+                if (data.status === "success") {
+                    if (mode === "lock") {
+                        unlockedSessionFolders.delete(folderId);
+                    }
+                    closeModal("folderLockModal");
+                    showToast(data.message);
+                    fetchDriveData(currentFolderId);
+                } else {
+                    alertEl.textContent = data.message;
+                    alertEl.classList.add("visible");
+                }
+            } catch (err) {
+                showToast("Gagal memproses kunci folder: " + err.message);
+            } finally {
+                btnEl.disabled = false;
+            }
+        });
+
         /* ==========================================================================
-           4. TAMBAH FOLDER PROYEK BARU
+           4. MENU KLIK KANAN (CONTEXT MENU)
+           ========================================================================== */
+        const contextMenu = document.getElementById("contextMenu");
+
+        function handleRowContextMenu(e, itemId, itemType) {
+            e.preventDefault();
+            const item = currentItems.find(i => i.id === itemId);
+            if (!item) return;
+
+            document.getElementById("ctxHeaderTitle").textContent = item.name;
+            const menuItemsEl = document.getElementById("ctxMenuItems");
+
+            if (itemType === "folder") {
+                const isLocked = Boolean(item.isLocked);
+                menuItemsEl.innerHTML = `
+                    <button type="button" class="ctx-item" onclick="closeContextMenu(); handleFolderClick('${item.id}', '${escapeAttr(item.name)}', ${isLocked})">
+                        <span>📂</span> <span>Buka Folder Proyek</span>
+                    </button>
+                    <button type="button" class="ctx-item" onclick="closeContextMenu(); promptFolderLockAction('${isLocked ? 'unlock' : 'lock'}', '${item.id}', '${escapeAttr(item.name)}')">
+                        <span>${isLocked ? "🔓" : "🔒"}</span> <span>${isLocked ? "Buka Kunci Folder" : "Kunci Folder"}</span>
+                    </button>
+                    <button type="button" class="ctx-item is-danger" onclick="closeContextMenu(); promptDeleteItem('${item.id}', '${escapeAttr(item.name)}', 'folder', ${isLocked})">
+                        <span>🗑️</span> <span>Hapus Folder</span>
+                    </button>
+                `;
+            } else {
+                menuItemsEl.innerHTML = `
+                    <button type="button" class="ctx-item" onclick="closeContextMenu(); openPreviewModal('${escapeAttr(item.name)}', '${item.previewUrl}', '${item.downloadUrl}')">
+                        <span>👁️</span> <span>Preview File</span>
+                    </button>
+                    <a href="${item.downloadUrl}" target="_blank" rel="noopener" class="ctx-item" onclick="closeContextMenu()" style="text-decoration:none;">
+                        <span>⬇️</span> <span>Download File</span>
+                    </a>
+                    <button type="button" class="ctx-item is-danger" onclick="closeContextMenu(); promptDeleteItem('${item.id}', '${escapeAttr(item.name)}', 'file', false)">
+                        <span>🗑️</span> <span>Hapus File</span>
+                    </button>
+                `;
+            }
+
+            contextMenu.classList.add("is-open");
+            const menuW = 225;
+            const menuH = 160;
+            const posX = Math.min(e.clientX, window.innerWidth - menuW - 12);
+            const posY = Math.min(e.clientY, window.innerHeight - menuH - 12);
+            contextMenu.style.left = posX + "px";
+            contextMenu.style.top = posY + "px";
+        }
+
+        function closeContextMenu() {
+            contextMenu.classList.remove("is-open");
+        }
+
+        document.addEventListener("click", (e) => {
+            if (!contextMenu.contains(e.target)) closeContextMenu();
+        });
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") closeContextMenu();
+        });
+
+        /* ==========================================================================
+           5. HAPUS FILE ATAU FOLDER (DELETE)
+           ========================================================================== */
+        function promptDeleteItem(id, name, type, isLocked) {
+            pendingDeleteContext = { id, name, type, isLocked };
+            document.getElementById("deleteItemNameLabel").textContent = `${type === "folder" ? "Folder" : "File"} "${name}"`;
+
+            const lockBox = document.getElementById("deleteLockedPassBox");
+            const passInput = document.getElementById("deleteFolderPassInput");
+            passInput.value = "";
+
+            if (type === "folder" && isLocked) {
+                lockBox.style.display = "block";
+                passInput.required = true;
+            } else {
+                lockBox.style.display = "none";
+                passInput.required = false;
+            }
+
+            openModal("deleteConfirmModal");
+        }
+
+        document.getElementById("deleteConfirmForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            if (!pendingDeleteContext) return;
+
+            const { id, name, type, isLocked } = pendingDeleteContext;
+            const passVal = document.getElementById("deleteFolderPassInput").value.trim();
+
+            if (type === "folder" && isLocked && passVal !== FOLDER_LOCK_PASS) {
+                showToast("Password salah! Tanyakan cas untuk membukanya!");
+                return;
+            }
+
+            const btnDel = document.getElementById("btnConfirmDelete");
+            btnDel.disabled = true;
+            btnDel.textContent = "Menghapus...";
+
+            try {
+                const res = await fetch(GAS_WEB_APP_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        action: "deleteItem",
+                        itemId: id,
+                        itemType: type,
+                        password: passVal
+                    })
+                });
+                const data = await res.json();
+                if (data.status === "success") {
+                    closeModal("deleteConfirmModal");
+                    showToast(`"${name}" berhasil dihapus.`);
+                    fetchDriveData(currentFolderId);
+                } else {
+                    showToast("Gagal menghapus: " + data.message);
+                }
+            } catch (err) {
+                showToast("Error jaringan: " + err.message);
+            } finally {
+                btnDel.disabled = false;
+                btnDel.textContent = "Ya, Hapus Sekarang";
+            }
+        });
+
+        /* ==========================================================================
+           6. TAMBAH FOLDER PROYEK BARU
            ========================================================================== */
         document.getElementById("btnOpenNewFolder").addEventListener("click", () => {
             document.getElementById("folderNameInput").value = "";
@@ -1834,14 +2296,6 @@
             const btnSubmit = document.getElementById("btnSubmitFolder");
             btnSubmit.disabled = true;
             btnSubmit.textContent = "Membuat folder...";
-
-            if (!isGasConfigured()) {
-                showToast("Mode Demo: Hubungkan URL Apps Script untuk membuat folder asli di Drive.");
-                btnSubmit.disabled = false;
-                btnSubmit.textContent = "Buat Folder Proyek";
-                closeModal("newFolderModal");
-                return;
-            }
 
             try {
                 const res = await fetch(GAS_WEB_APP_URL, {
@@ -1859,10 +2313,10 @@
                     closeModal("newFolderModal");
                     fetchDriveData(currentFolderId);
                 } else {
-                    alert("Gagal membuat folder: " + data.message);
+                    showToast("Gagal membuat folder: " + data.message);
                 }
             } catch (err) {
-                alert("Terjadi kesalahan jaringan: " + err.message);
+                showToast("Terjadi kesalahan jaringan: " + err.message);
             } finally {
                 btnSubmit.disabled = false;
                 btnSubmit.textContent = "Buat Folder Proyek";
@@ -1870,123 +2324,212 @@
         });
 
         /* ==========================================================================
-           5. UPLOAD FILE (KE ROOT ATAU KE DALAM FOLDER PROYEK)
+           7. UPLOAD FILE LANGSUNG (TOMBOL ATAU DRAG & DROP DI FOLDER TERBUKA)
+           TANPA BATAS UKURAN 25 MB (RESUMABLE UPLOAD + PROGRESS BAR)
            ========================================================================== */
-        const dropzone = document.getElementById("dropzone");
-        const filePickerInput = document.getElementById("filePickerInput");
-        const uploadQueueList = document.getElementById("uploadQueueList");
-        const btnStartUpload = document.getElementById("btnStartUpload");
+        const directFilePickerInput = document.getElementById("directFilePickerInput");
+        const fullpageDropOverlay = document.getElementById("fullpageDropOverlay");
+        const uploadProgressDock = document.getElementById("uploadProgressDock");
+        const dockProgressBody = document.getElementById("dockProgressBody");
+        const dockHeaderText = document.getElementById("dockHeaderText");
 
         document.getElementById("btnOpenUpload").addEventListener("click", () => {
-            selectedUploadFiles = [];
-            renderUploadQueue();
-            openModal("uploadModal");
+            directFilePickerInput.click();
         });
 
-        dropzone.addEventListener("click", () => filePickerInput.click());
-        dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("is-dragover"); });
-        dropzone.addEventListener("dragleave", () => dropzone.classList.remove("is-dragover"));
-        dropzone.addEventListener("drop", (e) => {
-            e.preventDefault();
-            dropzone.classList.remove("is-dragover");
-            addFilesToQueue(Array.from(e.dataTransfer.files));
-        });
-
-        filePickerInput.addEventListener("change", (e) => {
-            addFilesToQueue(Array.from(e.target.files));
-            filePickerInput.value = "";
-        });
-
-        function addFilesToQueue(files) {
-            files.forEach(file => {
-                if (file.size > 25 * 1024 * 1024) {
-                    showToast(`File "${file.name}" melebihi batas 25 MB.`);
-                    return;
-                }
-                selectedUploadFiles.push(file);
-            });
-            renderUploadQueue();
-        }
-
-        function renderUploadQueue() {
-            btnStartUpload.disabled = selectedUploadFiles.length === 0;
-            btnStartUpload.textContent = selectedUploadFiles.length > 0
-                ? `Upload ${selectedUploadFiles.length} File ke Drive`
-                : "Mulai Upload";
-
-            uploadQueueList.innerHTML = selectedUploadFiles.map((f, idx) => `
-                <div class="upload-queue-item" id="queue-item-${idx}">
-                    <span style="font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:72%;">
-                        📄 ${escapeHtml(f.name)} (${formatFileSize(f.size)})
-                    </span>
-                    <span id="queue-status-${idx}" style="font-size:11.5px; color:var(--text-muted); font-weight:700;">Siap</span>
-                </div>
-            `).join("");
-        }
-
-        btnStartUpload.addEventListener("click", async () => {
-            if (!isGasConfigured()) {
-                showToast("Mode Demo: Pasang URL Apps Script untuk upload file ke Google Drive.");
-                return;
+        directFilePickerInput.addEventListener("change", (e) => {
+            const files = Array.from(e.target.files);
+            if (files.length > 0) {
+                uploadFilesDirectly(files);
             }
+            directFilePickerInput.value = "";
+        });
 
-            btnStartUpload.disabled = true;
-            btnStartUpload.textContent = "Mengunggah...";
+        document.getElementById("btnCloseDock").addEventListener("click", () => {
+            uploadProgressDock.classList.remove("is-open");
+        });
 
-            for (let i = 0; i < selectedUploadFiles.length; i++) {
-                const file = selectedUploadFiles[i];
-                const statusEl = document.getElementById(`queue-status-${i}`);
-                statusEl.textContent = "Uploading...";
-                statusEl.style.color = "#d97706";
+        // Drag & Drop Langsung Ke Halaman Saat Berada di Dalam Workspace
+        let dragCounter = 0;
+
+        window.addEventListener("dragenter", (e) => {
+            if (!appShell.classList.contains("is-visible")) return;
+            if (e.dataTransfer && Array.from(e.dataTransfer.types).includes("Files")) {
+                e.preventDefault();
+                dragCounter++;
+                fullpageDropOverlay.classList.add("is-active");
+            }
+        });
+
+        window.addEventListener("dragover", (e) => {
+            if (!appShell.classList.contains("is-visible")) return;
+            e.preventDefault();
+        });
+
+        window.addEventListener("dragleave", (e) => {
+            if (!appShell.classList.contains("is-visible")) return;
+            dragCounter--;
+            if (dragCounter <= 0) {
+                dragCounter = 0;
+                fullpageDropOverlay.classList.remove("is-active");
+            }
+        });
+
+        window.addEventListener("drop", (e) => {
+            if (!appShell.classList.contains("is-visible")) return;
+            e.preventDefault();
+            dragCounter = 0;
+            fullpageDropOverlay.classList.remove("is-active");
+
+            const files = Array.from(e.dataTransfer.files || []);
+            if (files.length > 0) {
+                uploadFilesDirectly(files);
+            }
+        });
+
+        async function uploadFilesDirectly(files) {
+            uploadProgressDock.classList.add("is-open");
+            dockHeaderText.textContent = `Mengunggah ${files.length} file...`;
+            dockProgressBody.innerHTML = "";
+
+            const targetFolder = currentFolderId;
+
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                const itemId = `up-${Date.now()}-${i}`;
+                const rowHtml = `
+                    <div class="dock-item" id="${itemId}">
+                        <div class="dock-item-top">
+                            <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:68%;">${escapeHtml(file.name)} (${formatFileSize(file.size)})</span>
+                            <span id="${itemId}-pct" style="color:var(--amber-deep);">0%</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" id="${itemId}-bar"></div>
+                        </div>
+                    </div>
+                `;
+                dockProgressBody.insertAdjacentHTML("beforeend", rowHtml);
+
+                const pctEl = document.getElementById(`${itemId}-pct`);
+                const barEl = document.getElementById(`${itemId}-bar`);
 
                 try {
-                    const base64Data = await fileToBase64(file);
-                    const res = await fetch(GAS_WEB_APP_URL, {
+                    await uploadSingleFileUnlimited(file, targetFolder, (percent) => {
+                        pctEl.textContent = percent + "%";
+                        barEl.style.width = percent + "%";
+                    });
+                    pctEl.textContent = "✓ Selesai";
+                    pctEl.style.color = "#15803d";
+                    barEl.style.width = "100%";
+                    barEl.style.background = "#10b981";
+                } catch (err) {
+                    pctEl.textContent = "✕ Gagal";
+                    pctEl.style.color = "#dc2626";
+                    barEl.style.background = "#dc2626";
+                    showToast(`Gagal upload ${file.name}: ${err.message}`);
+                }
+            }
+
+            dockHeaderText.textContent = "Upload selesai!";
+            showToast("Semua file selesai diupload ke Google Drive!");
+            fetchDriveData(currentFolderId);
+        }
+
+        async function uploadSingleFileUnlimited(file, parentId, onProgress) {
+            // Langkah 1: Minta URL Resumable Upload dari Google Apps Script (Mendukung ukuran tak terbatas)
+            onProgress(5);
+            const initRes = await fetch(GAS_WEB_APP_URL, {
+                method: "POST",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify({
+                    action: "initResumableUpload",
+                    parentId: parentId,
+                    fileName: file.name,
+                    mimeType: file.type || "application/octet-stream",
+                    origin: window.location.origin
+                })
+            });
+
+            const initData = await initRes.json();
+
+            if (initData.status === "success" && initData.uploadUrl) {
+                // Langkah 2: Kirim binary file langsung ke Google Drive dengan XMLHttpRequest agar progres % akurat
+                const driveResponse = await new Promise((resolve, reject) => {
+                    const xhr = new XMLHttpRequest();
+                    xhr.open("PUT", initData.uploadUrl, true);
+                    xhr.setRequestHeader("Content-Type", file.type || "application/octet-stream");
+
+                    xhr.upload.onprogress = (e) => {
+                        if (e.lengthComputable) {
+                            const pct = Math.min(98, Math.round((e.loaded / e.total) * 95) + 5);
+                            onProgress(pct);
+                        }
+                    };
+
+                    xhr.onload = () => {
+                        if (xhr.status === 200 || xhr.status === 201) {
+                            try {
+                                resolve(JSON.parse(xhr.responseText));
+                            } catch (e) {
+                                resolve({ id: null });
+                            }
+                        } else {
+                            reject(new Error("HTTP " + xhr.status));
+                        }
+                    };
+
+                    xhr.onerror = () => reject(new Error("Koneksi upload terputus"));
+                    xhr.send(file);
+                });
+
+                // Langkah 3: Set izin preview file
+                if (driveResponse && driveResponse.id) {
+                    await fetch(GAS_WEB_APP_URL, {
                         method: "POST",
                         headers: { "Content-Type": "text/plain;charset=utf-8" },
                         body: JSON.stringify({
-                            action: "uploadFile",
-                            parentId: currentFolderId,
-                            fileName: file.name,
-                            mimeType: file.type || "application/octet-stream",
-                            base64Data: base64Data
+                            action: "finalizeFile",
+                            fileId: driveResponse.id
                         })
                     });
-                    const result = await res.json();
-                    if (result.status === "success") {
-                        statusEl.textContent = "✓ Selesai";
-                        statusEl.style.color = "#15803d";
-                    } else {
-                        statusEl.textContent = "✕ Gagal";
-                        statusEl.style.color = "#dc2626";
-                    }
-                } catch (err) {
-                    statusEl.textContent = "✕ Error";
-                    statusEl.style.color = "#dc2626";
                 }
+                onProgress(100);
+                return;
             }
 
-            showToast("Proses upload selesai!");
-            setTimeout(() => {
-                closeModal("uploadModal");
-                fetchDriveData(currentFolderId);
-            }, 700);
-        });
+            // Fallback ke base64 via Apps Script jika resumable tidak tersedia
+            onProgress(25);
+            const base64Data = await fileToBase64(file);
+            onProgress(65);
+            const fallbackRes = await fetch(GAS_WEB_APP_URL, {
+                method: "POST",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify({
+                    action: "uploadFile",
+                    parentId: parentId,
+                    fileName: file.name,
+                    mimeType: file.type || "application/octet-stream",
+                    base64Data: base64Data
+                })
+            });
+            const fallbackData = await fallbackRes.json();
+            if (fallbackData.status !== "success") {
+                throw new Error(fallbackData.message || "Gagal upload");
+            }
+            onProgress(100);
+        }
 
         function fileToBase64(file) {
             return new Promise((resolve, reject) => {
                 const reader = new FileReader();
-                reader.onload = () => {
-                    const base64 = reader.result.split(",")[1];
-                    resolve(base64);
-                };
+                reader.onload = () => resolve(reader.result.split(",")[1]);
                 reader.onerror = reject;
                 reader.readAsDataURL(file);
             });
         }
 
         /* ==========================================================================
-           6. PREVIEW FILE DI DALAM WEB
+           8. PREVIEW FILE & HELPER FUNCTIONS
            ========================================================================== */
         function openPreviewModal(fileName, previewUrl, downloadUrl) {
             document.getElementById("previewModalTitle").textContent = "Preview: " + fileName;
@@ -1995,9 +2538,6 @@
             openModal("previewModal");
         }
 
-        /* ==========================================================================
-           7. HELPER FUNCTIONS (MODAL, FORMAT TANGGAL, UKURAN, IKON)
-           ========================================================================== */
         function openModal(id) {
             document.getElementById(id).classList.add("is-open");
         }
@@ -2017,7 +2557,7 @@
             const toast = document.getElementById("toastBox");
             toast.textContent = msg;
             toast.classList.add("is-shown");
-            setTimeout(() => toast.classList.remove("is-shown"), 3200);
+            setTimeout(() => toast.classList.remove("is-shown"), 3400);
         }
 
         function formatIndoDate(isoStr) {
@@ -2057,43 +2597,8 @@
             }[s]));
         }
 
-        function getDemoData(folderId) {
-            const now = new Date().toISOString();
-            if (folderId !== ROOT_FOLDER_ID) {
-                return [
-                    {
-                        id: "demo-file-1",
-                        name: "Contoh_Dokumen_Proyek.pdf",
-                        type: "file",
-                        mimeType: "application/pdf",
-                        size: 1450200,
-                        createdDate: now,
-                        updatedDate: now,
-                        previewUrl: "https://drive.google.com/file/d/1BCou9piJBm5pE4ZogRs0ijJqUokBwjry/preview",
-                        downloadUrl: "#"
-                    }
-                ];
-            }
-            return [
-                {
-                    id: "demo-folder-1",
-                    name: "Proyek Instalasi Sound System 2026",
-                    type: "folder",
-                    createdDate: now,
-                    updatedDate: now
-                },
-                {
-                    id: "demo-file-root",
-                    name: "Panduan_Penggunaan_Drive_Berbagi.pdf",
-                    type: "file",
-                    mimeType: "application/pdf",
-                    size: 842000,
-                    createdDate: now,
-                    updatedDate: now,
-                    previewUrl: "https://drive.google.com/file/d/1BCou9piJBm5pE4ZogRs0ijJqUokBwjry/preview",
-                    downloadUrl: "#"
-                }
-            ];
+        function escapeAttr(str) {
+            return String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;");
         }
     </script>
 </body>
