@@ -9,12 +9,14 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         /* ==========================================================================
-           1. DESIGN TOKENS & VARIABLES
+           1. DESIGN TOKENS & BASE
            ========================================================================== */
         :root {
             --amber-primary: #f59e0b;
             --amber-deep: #b45309;
             --amber-soft: #fef3c7;
+            --emerald-v2: #16a34a;
+            --emerald-dark: #15803d;
             --toa-crimson: #dc2626;
             --toa-crimson-soft: #fef2f2;
             --text-primary: #0f172a;
@@ -28,7 +30,7 @@
             --radius-lg: 16px;
             --radius-xl: 22px;
             --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
-            --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -3px rgba(15, 23, 42, 0.04);
+            --shadow-md: 0 8px 20px -4px rgba(15, 23, 42, 0.07), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
             --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
             --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
         }
@@ -47,17 +49,39 @@
             overflow-x: hidden;
         }
 
-        @keyframes floatBlob {
-            0%, 100% { transform: translate(0, 0) scale(1); }
-            50% { transform: translate(18px, -22px) scale(1.06); }
-        }
-
         @keyframes spin {
             to { transform: rotate(360deg); }
         }
 
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        @keyframes drawCheck {
+            0% { stroke-dashoffset: 48; }
+            100% { stroke-dashoffset: 0; }
+        }
+
+        @keyframes popPill {
+            0% { transform: scale(0.92); }
+            55% { transform: scale(1.04); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes cordPulse {
+            0%, 100% { opacity: 0.45; transform: scale(0.9); }
+            50% { opacity: 1; transform: scale(1.25); }
+        }
+
+        @keyframes shakeAlert {
+            0%, 100% { transform: translateX(0); }
+            25%, 75% { transform: translateX(-6px); }
+            50% { transform: translateX(6px); }
+        }
+
         /* ==========================================================================
-           3. LAMP LOGIN GATEWAY
+           2. LAMP LOGIN GATEWAY (DEFAULT MATI / is-dark)
            ========================================================================== */
         .lamp-gateway {
             position: fixed;
@@ -69,7 +93,7 @@
             justify-content: center;
             padding: 24px;
             overflow-y: auto;
-            transition: background 0.7s var(--ease-out-expo), opacity 0.45s ease, visibility 0.45s ease;
+            transition: background 0.55s var(--ease-out-expo), opacity 0.35s ease, visibility 0.35s ease;
         }
 
         .lamp-gateway.is-dark {
@@ -82,34 +106,6 @@
             pointer-events: none;
             display: none;
         }
-
-        .gateway-ambient-orb {
-            position: fixed;
-            border-radius: 50%;
-            filter: blur(60px);
-            pointer-events: none;
-            transition: opacity 0.6s ease;
-        }
-
-        .gateway-orb-1 {
-            width: 340px;
-            height: 340px;
-            top: -80px;
-            right: 8%;
-            background: rgba(245, 158, 11, 0.24);
-            animation: floatBlob 9s ease-in-out infinite;
-        }
-
-        .gateway-orb-2 {
-            width: 280px;
-            height: 280px;
-            bottom: -60px;
-            left: 6%;
-            background: rgba(220, 38, 38, 0.12);
-            animation: floatBlob 11s ease-in-out infinite reverse;
-        }
-
-        .lamp-gateway.is-dark .gateway-ambient-orb { opacity: 0.12; }
 
         .lamp-stage-wrapper {
             width: 100%;
@@ -134,7 +130,6 @@
             background-color: transparent !important;
             -webkit-tap-highlight-color: transparent !important;
             user-select: none !important;
-            -webkit-user-select: none !important;
         }
 
         .lamp-visual-col {
@@ -145,21 +140,23 @@
             justify-content: center;
             min-height: 430px;
             transform: translateX(0);
-            transition: transform 0.65s var(--ease-out-expo);
+            transition: transform 0.55s var(--ease-out-expo);
         }
 
-        .lamp-gateway.is-dark .lamp-visual-col { transform: translateX(230px); }
+        .lamp-gateway.is-dark .lamp-visual-col {
+            transform: translateX(230px);
+        }
 
         .lamp-halo {
             position: absolute;
             top: 34px;
             left: 50%;
-            width: 310px;
-            height: 310px;
+            width: 300px;
+            height: 300px;
             transform: translateX(-50%);
-            background: radial-gradient(circle, rgba(251, 191, 36, 0.55) 0%, rgba(245, 158, 11, 0.18) 48%, transparent 72%) !important;
+            background: radial-gradient(circle, rgba(251, 191, 36, 0.5) 0%, rgba(245, 158, 11, 0.16) 48%, transparent 72%) !important;
             pointer-events: none;
-            transition: opacity 0.45s ease;
+            transition: opacity 0.35s ease;
         }
 
         .lamp-gateway.is-dark .lamp-halo { opacity: 0; }
@@ -168,21 +165,20 @@
             position: absolute;
             top: 96px;
             left: 50%;
-            width: 660px;
-            height: 440px;
+            width: 620px;
+            height: 420px;
             transform: translateX(-14%) rotate(-12deg);
             transform-origin: 14% 0%;
             background: conic-gradient(
                 from 138deg at 14% 0%,
-                rgba(251, 191, 36, 0.36) 0deg,
-                rgba(245, 158, 11, 0.14) 36deg,
-                rgba(217, 119, 6, 0.03) 65deg,
+                rgba(251, 191, 36, 0.32) 0deg,
+                rgba(245, 158, 11, 0.12) 36deg,
+                rgba(217, 119, 6, 0.02) 65deg,
                 transparent 82deg
             ) !important;
-            filter: blur(18px);
             pointer-events: none;
             opacity: 1;
-            transition: opacity 0.45s ease;
+            transition: opacity 0.35s ease;
         }
 
         .lamp-gateway.is-dark .lamp-beam { opacity: 0; }
@@ -194,68 +190,59 @@
             height: 380px;
             overflow: visible;
             touch-action: none;
-            cursor: default;
         }
 
         .shade-assembly {
             transform-origin: 110px 118px;
-            transition: transform 0.35s var(--ease-spring);
+            transition: transform 0.3s var(--ease-spring);
             cursor: pointer;
         }
 
-        .shade-body { transition: fill 0.35s ease, stroke 0.35s ease; }
+        .shade-body { transition: fill 0.3s ease, stroke 0.3s ease; }
         .lamp-gateway.is-dark .shade-body { fill: #1e293b; stroke: #334155; }
-        .bulb-core { opacity: 1; transition: opacity 0.35s ease; }
+        .bulb-core { opacity: 1; transition: opacity 0.3s ease; }
         .lamp-gateway.is-dark .bulb-core { opacity: 0; }
-
-        @keyframes cordPulse {
-            0%, 100% { opacity: 0.45; transform: scale(0.9); }
-            50% { opacity: 1; transform: scale(1.28); }
-        }
 
         .pull-cord-group { cursor: grab; }
         .pull-cord-group:active { cursor: grabbing; }
         .cord-pulse-ring { opacity: 0; transform-origin: 142px 190px; }
-        .lamp-gateway.is-dark .cord-pulse-ring { opacity: 1; animation: cordPulse 1.9s infinite ease-in-out; }
+        .lamp-gateway.is-dark .cord-pulse-ring { opacity: 1; animation: cordPulse 1.8s infinite ease-in-out; }
 
         .lamp-hint-caption {
             position: relative;
             z-index: 6;
             margin-top: 10px;
-            padding: 6px 14px;
+            padding: 7px 15px;
             border-radius: 99px;
             font-size: 12.5px;
             font-weight: 700;
-            letter-spacing: 0.2px;
             color: var(--amber-deep);
-            background: rgba(255, 255, 255, 0.72) !important;
-            backdrop-filter: blur(8px);
+            background: rgba(255, 255, 255, 0.85) !important;
             cursor: pointer;
             transition: transform 0.2s ease, color 0.25s ease;
         }
 
         .lamp-gateway.is-dark .lamp-hint-caption {
             color: #fbbf24;
-            background: rgba(15, 23, 42, 0.65) !important;
+            background: rgba(15, 23, 42, 0.78) !important;
         }
 
         .login-panel-card {
             position: relative;
             z-index: 6;
-            background: rgba(255, 255, 255, 0.94);
-            backdrop-filter: blur(18px);
-            border: 1px solid rgba(255, 255, 255, 0.95);
+            background: #ffffff;
+            border: 1px solid var(--border-crisp);
             border-top: 3px solid var(--amber-primary);
             border-radius: var(--radius-xl);
-            padding: 36px 34px 28px;
-            box-shadow: 0 28px 65px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(245, 158, 11, 0.18);
+            padding: 34px 32px 26px;
+            box-shadow: 0 24px 55px rgba(15, 23, 42, 0.14);
             opacity: 1;
             visibility: visible;
             pointer-events: auto;
             transform: translateX(0) scale(1);
-            transition: opacity 0.5s var(--ease-out-expo) 0.12s,
-                        transform 0.5s var(--ease-out-expo) 0.12s,
-                        visibility 0.5s ease;
+            transition: opacity 0.4s var(--ease-out-expo) 0.08s,
+                        transform 0.4s var(--ease-out-expo) 0.08s,
+                        visibility 0.4s ease;
         }
 
         .lamp-gateway.is-dark .login-panel-card {
@@ -263,7 +250,7 @@
             visibility: hidden;
             pointer-events: none;
             transform: translateX(30px) scale(0.96);
-            transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease;
+            transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
         }
 
         .login-brand-header {
@@ -282,7 +269,6 @@
             border: 1px solid var(--border-crisp);
             border-radius: 10px;
             padding: 6px 12px;
-            box-shadow: var(--shadow-xs);
             font-weight: 800;
             font-size: 13px;
             color: var(--text-primary);
@@ -291,7 +277,7 @@
         .login-dept-badge {
             font-size: 11px;
             font-weight: 800;
-            letter-spacing: 1px;
+            letter-spacing: 0.8px;
             text-transform: uppercase;
             color: var(--amber-deep);
             background: var(--amber-soft);
@@ -300,23 +286,9 @@
             border-radius: 99px;
         }
 
-        .login-portal-heading {
-            font-size: 23px;
-            font-weight: 800;
-            line-height: 1.25;
-            color: var(--text-primary);
-            letter-spacing: -0.3px;
-            margin-bottom: 6px;
-        }
-
-        .login-portal-caption {
-            font-size: 13.5px;
-            line-height: 1.5;
-            color: var(--text-muted);
-            margin-bottom: 22px;
-        }
-
-        .login-group { margin-bottom: 16px; }
+        .login-portal-heading { font-size: 23px; font-weight: 800; color: var(--text-primary); margin-bottom: 6px; }
+        .login-portal-caption { font-size: 13.5px; color: var(--text-muted); margin-bottom: 20px; }
+        .login-group { margin-bottom: 15px; }
         .login-group label {
             display: block;
             font-size: 11.5px;
@@ -324,7 +296,7 @@
             letter-spacing: 0.7px;
             text-transform: uppercase;
             color: var(--text-secondary);
-            margin-bottom: 7px;
+            margin-bottom: 6px;
         }
 
         .login-input-shell {
@@ -333,13 +305,13 @@
             background: var(--bg-input);
             border: 1.5px solid var(--border-crisp);
             border-radius: var(--radius-md);
-            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
         }
 
         .login-input-shell:focus-within {
             background: #ffffff;
             border-color: var(--amber-primary);
-            box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.16);
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.16);
         }
 
         .login-input-icon { padding-left: 14px; color: var(--text-muted); display: flex; align-items: center; }
@@ -348,7 +320,7 @@
             background: transparent;
             border: none;
             outline: none;
-            padding: 12px 14px;
+            padding: 11px 14px;
             font-size: 14px;
             color: var(--text-primary);
         }
@@ -367,40 +339,32 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 10px;
-            margin: 14px 0 22px;
+            margin: 14px 0 20px;
             font-size: 12.5px;
             color: var(--text-secondary);
         }
-
         .login-meta-row label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
         .login-meta-row input[type="checkbox"] { accent-color: var(--amber-primary); width: 15px; height: 15px; }
 
         .btn-login-submit {
             width: 100%;
-            padding: 14px 20px;
+            padding: 13px 20px;
             border: none;
             border-radius: var(--radius-md);
             font-size: 14.5px;
             font-weight: 800;
             color: #ffffff;
             background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
-            box-shadow: 0 10px 26px rgba(245, 158, 11, 0.34);
+            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.3);
             cursor: pointer;
             transition: transform 0.2s var(--ease-spring), filter 0.2s ease;
         }
         .btn-login-submit:hover { filter: brightness(1.05); transform: translateY(-2px); }
 
-        @keyframes shakeAlert {
-            0%, 100% { transform: translateX(0); }
-            25%, 75% { transform: translateX(-6px); }
-            50% { transform: translateX(6px); }
-        }
-
         .login-alert {
             display: none;
-            margin-bottom: 16px;
-            padding: 11px 14px;
+            margin-bottom: 15px;
+            padding: 10px 14px;
             border-radius: 10px;
             background: var(--toa-crimson-soft);
             border: 1px solid rgba(220, 38, 38, 0.3);
@@ -411,8 +375,8 @@
         .login-alert.visible { display: block; animation: shakeAlert 0.36s ease; }
 
         .login-card-foot {
-            margin-top: 20px;
-            padding-top: 15px;
+            margin-top: 18px;
+            padding-top: 14px;
             border-top: 1px solid var(--border-crisp);
             display: flex;
             align-items: center;
@@ -422,7 +386,7 @@
         }
 
         /* ==========================================================================
-           4. WORKSPACE UTAMA (LIGHTWEIGHT & HIGH-SPEED)
+           3. WORKSPACE UTAMA & ANIMASI UPLOAD / LOAD V2
            ========================================================================== */
         .app-shell { display: none; min-height: 100vh; flex-direction: column; position: relative; }
         .app-shell.is-visible { display: flex; }
@@ -431,7 +395,7 @@
             position: fixed;
             inset: 14px;
             z-index: 450;
-            background: rgba(255, 251, 235, 0.94);
+            background: rgba(255, 251, 235, 0.96);
             border: 3px dashed var(--amber-primary);
             border-radius: 24px;
             display: none;
@@ -448,9 +412,9 @@
             position: sticky;
             top: 0;
             z-index: 100;
-            background: rgba(255, 255, 255, 0.94);
+            background: #ffffff;
             border-bottom: 1px solid var(--border-crisp);
-            padding: 14px 28px;
+            padding: 13px 28px;
         }
 
         .topbar-inner {
@@ -473,13 +437,11 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 6px 16px rgba(245, 158, 11, 0.28);
             flex-shrink: 0;
         }
 
         .brand-title-wrap h1 { font-size: 17.5px; font-weight: 800; color: var(--text-primary); letter-spacing: -0.3px; }
         .brand-title-wrap p { font-size: 12px; color: var(--text-muted); margin-top: 1px; }
-
         .topbar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
         .btn {
@@ -500,7 +462,7 @@
         .btn-primary {
             background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
             color: #ffffff;
-            box-shadow: 0 4px 14px rgba(245, 158, 11, 0.25);
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.24);
         }
         .btn-primary:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); }
         .btn-secondary { background: #ffffff; color: var(--text-primary); border-color: var(--border-crisp); }
@@ -512,11 +474,104 @@
         .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
         .is-spinning svg { animation: spin 0.7s linear infinite; }
 
+        /* ==========================================================================
+           UPLOAD ANIMATION V2 PILL (SEPERTI CONTOH GAMBAR)
+           ========================================================================== */
+        .upload-v2-pill {
+            position: relative;
+            overflow: hidden;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-width: 148px;
+            height: 40px;
+            padding: 0 18px;
+            border-radius: 999px;
+            border: 2px solid rgba(255, 255, 255, 0.9);
+            background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(245, 158, 11, 0.28), 0 0 0 1px rgba(15, 23, 42, 0.06);
+            transition: background 0.35s ease, min-width 0.35s var(--ease-spring), transform 0.2s var(--ease-spring), box-shadow 0.35s ease;
+        }
+        .upload-v2-pill:hover { transform: translateY(-1px); filter: brightness(1.04); }
+
+        .upload-v2-pill .pill-fill {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 0%;
+            background: rgba(255, 255, 255, 0.24);
+            transition: width 0.2s ease;
+            pointer-events: none;
+        }
+
+        .upload-v2-pill.is-uploading {
+            background: #0f172a;
+            min-width: 168px;
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.25);
+        }
+
+        .upload-v2-pill.is-done {
+            background: var(--emerald-v2);
+            min-width: 136px;
+            box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.95), 0 8px 22px rgba(22, 163, 74, 0.35);
+            animation: popPill 0.42s var(--ease-spring);
+        }
+
+        .pill-content {
+            position: relative;
+            z-index: 2;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .check-svg-v2 {
+            width: 20px;
+            height: 20px;
+            stroke: #ffffff;
+            stroke-width: 2.6;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-dasharray: 48;
+            stroke-dashoffset: 48;
+            animation: drawCheck 0.45s var(--ease-out-expo) forwards;
+        }
+
+        /* Load / Sync Pill Animation */
+        .sync-pill-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            background: #f1f5f9;
+            color: var(--text-secondary);
+            transition: all 0.25s ease;
+        }
+        .sync-pill-badge.is-loading {
+            background: #fef3c7;
+            color: var(--amber-deep);
+        }
+        .sync-pill-badge.is-done {
+            background: #dcfce7;
+            color: var(--emerald-dark);
+            animation: popPill 0.35s var(--ease-spring);
+        }
+
         .main-container {
             max-width: 1280px;
             width: 100%;
             margin: 0 auto;
-            padding: 22px 28px 64px;
+            padding: 20px 28px 64px;
             flex: 1;
         }
 
@@ -529,37 +584,37 @@
             background: #ffffff;
             border: 1px solid var(--border-crisp);
             border-radius: 14px;
-            padding: 11px 18px;
-            margin-bottom: 18px;
+            padding: 10px 18px;
+            margin-bottom: 16px;
         }
 
-        .sync-indicator { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--text-secondary); }
+        .sync-indicator { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--text-secondary); flex-wrap: wrap; }
         .status-dot { width: 9px; height: 9px; border-radius: 50%; background: #10b981; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.16); }
         .status-dot.is-warning { background: #f59e0b; box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.2); }
 
-        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 18px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
         .stat-card {
             background: #ffffff;
             border: 1px solid var(--border-crisp);
             border-radius: 14px;
-            padding: 14px 18px;
+            padding: 13px 18px;
             display: flex;
             align-items: center;
             gap: 14px;
         }
-        .stat-icon { width: 42px; height: 42px; border-radius: 11px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .stat-icon { width: 40px; height: 40px; border-radius: 11px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
         .stat-info span { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); }
-        .stat-info strong { display: block; font-size: 19px; font-weight: 800; color: var(--text-primary); margin-top: 2px; }
+        .stat-info strong { display: block; font-size: 18.5px; font-weight: 800; color: var(--text-primary); margin-top: 2px; }
 
         .explorer-toolbar {
             background: #ffffff;
             border: 1px solid var(--border-crisp);
             border-radius: 16px 16px 0 0;
-            padding: 14px 20px;
+            padding: 13px 18px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 16px;
+            gap: 14px;
             flex-wrap: wrap;
         }
 
@@ -587,7 +642,7 @@
             border: 1px solid var(--border-crisp);
             border-radius: 10px;
             padding: 0 12px;
-            min-width: 240px;
+            min-width: 230px;
         }
         .search-box:focus-within { background: #ffffff; border-color: var(--amber-primary); }
         .search-box input { border: none; background: transparent; outline: none; padding: 8px; font-size: 13px; width: 100%; color: var(--text-primary); }
@@ -608,7 +663,7 @@
             background: #fffbeb;
             border-left: 1px solid var(--border-crisp);
             border-right: 1px solid var(--border-crisp);
-            padding: 9px 20px;
+            padding: 8px 18px;
             font-size: 12.5px;
             color: var(--amber-deep);
             display: flex;
@@ -629,7 +684,7 @@
         table { width: 100%; border-collapse: collapse; text-align: left; }
         thead th {
             background: #f8fafc;
-            padding: 12px 18px;
+            padding: 11px 16px;
             font-size: 11.5px;
             font-weight: 800;
             text-transform: uppercase;
@@ -637,15 +692,20 @@
             color: var(--text-muted);
             border-bottom: 1px solid var(--border-crisp);
         }
-        tbody tr { border-bottom: 1px solid #f1f5f9; }
+        tbody tr { border-bottom: 1px solid #f1f5f9; transition: background-color 0.12s ease; }
         tbody tr:last-child { border-bottom: none; }
         tbody tr:hover { background-color: #fffbeb; }
-        td { padding: 13px 18px; font-size: 13.5px; vertical-align: middle; }
+        tbody tr.is-drop-target {
+            background-color: #fef3c7 !important;
+            outline: 2px dashed var(--amber-primary);
+            outline-offset: -2px;
+        }
+        td { padding: 12px 16px; font-size: 13.5px; vertical-align: middle; }
 
         .item-name-cell { display: flex; align-items: center; gap: 12px; cursor: pointer; }
         .file-badge-icon {
-            width: 38px;
-            height: 38px;
+            width: 36px;
+            height: 36px;
             border-radius: 10px;
             display: flex;
             align-items: center;
@@ -683,24 +743,31 @@
         .date-cell small { display: block; font-size: 11px; color: var(--text-muted); }
         .action-group { display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex-wrap: nowrap; }
 
-        .empty-state { text-align: center; padding: 52px 24px; color: var(--text-muted); }
+        .empty-state { text-align: center; padding: 48px 24px; color: var(--text-muted); }
         .empty-state h3 { font-size: 16px; color: var(--text-primary); margin: 10px 0 6px; }
 
-        /* Skeleton Loading Ringan */
+        .load-more-bar {
+            display: none;
+            padding: 14px;
+            text-align: center;
+            background: #f8fafc;
+            border-top: 1px solid var(--border-crisp);
+        }
+        .load-more-bar.is-visible { display: block; }
+
         .skeleton-line {
             height: 14px;
             border-radius: 6px;
             background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
             background-size: 200% 100%;
-            animation: shimmer 1.2s infinite;
+            animation: shimmer 1.1s infinite;
         }
-        @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 
-        /* Context Menu Klik Kanan */
+        /* Context Menu */
         .context-menu {
             position: fixed;
             z-index: 800;
-            min-width: 215px;
+            min-width: 225px;
             background: #ffffff;
             border: 1px solid var(--border-crisp);
             border-radius: 14px;
@@ -735,6 +802,7 @@
             display: flex;
             align-items: center;
             gap: 9px;
+            text-decoration: none;
         }
         .ctx-item:hover { background: var(--amber-soft); color: var(--amber-deep); }
         .ctx-item.is-danger { color: #dc2626; }
@@ -784,28 +852,42 @@
         }
         .modal-footer { padding: 14px 22px; background: #f8fafc; border-top: 1px solid var(--border-crisp); display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
 
-        /* Floating Upload Progress Dock */
+        /* Floating Upload Progress Dock V2 */
         .upload-progress-dock {
             position: fixed;
             bottom: 24px;
             right: 24px;
             z-index: 750;
-            width: 360px;
+            width: 380px;
             max-width: calc(100vw - 32px);
             background: #ffffff;
             border: 1px solid var(--border-crisp);
-            border-radius: 16px;
+            border-radius: 18px;
             box-shadow: 0 20px 45px rgba(15, 23, 42, 0.22);
             display: none;
             overflow: hidden;
         }
         .upload-progress-dock.is-open { display: block; }
-        .dock-head { background: #0f172a; color: #ffffff; padding: 12px 16px; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; }
-        .dock-body { padding: 12px 16px; max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+        .dock-head {
+            background: #0f172a;
+            color: #ffffff;
+            padding: 12px 16px;
+            font-size: 13px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: background-color 0.35s ease;
+        }
+        .dock-head.is-complete {
+            background: var(--emerald-v2);
+        }
+        .dock-body { padding: 12px 16px; max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
         .dock-item { font-size: 12px; }
-        .dock-item-top { display: flex; justify-content: space-between; margin-bottom: 5px; font-weight: 600; }
-        .progress-track { width: 100%; height: 6px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
-        .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #f59e0b, #ea580c); transition: width 0.15s ease; }
+        .dock-item-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; font-weight: 600; gap: 8px; }
+        .progress-track { width: 100%; height: 7px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+        .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #f59e0b, #ea580c); transition: width 0.15s ease, background 0.3s ease; }
+        .progress-fill.is-done { background: var(--emerald-v2); }
 
         .toast {
             position: fixed;
@@ -837,12 +919,9 @@
 <body>
 
     <!-- ==========================================================================
-         LAMP LOGIN GATEWAY
+         LAMP LOGIN GATEWAY (AWALNYA MATI: class="lamp-gateway is-dark")
          ========================================================================== -->
-    <section class="lamp-gateway" id="lampGateway">
-        <div class="gateway-ambient-orb gateway-orb-1"></div>
-        <div class="gateway-ambient-orb gateway-orb-2"></div>
-
+    <section class="lamp-gateway is-dark" id="lampGateway">
         <div class="lamp-stage-wrapper">
             <div class="lamp-visual-col">
                 <div class="lamp-halo"></div>
@@ -872,7 +951,7 @@
                 </svg>
 
                 <button type="button" class="lamp-hint-caption" id="lampHintCaption">
-                    💡 Tarik tali atau klik kap lampu untuk mematikan / menyalakan
+                    🌑 Lampu mati — tarik tali atau klik kap lampu untuk menyalakan
                 </button>
             </div>
 
@@ -884,7 +963,7 @@
                         </svg>
                         <span>CLOUD PORTAL</span>
                     </div>
-                    <span class="login-dept-badge">TURBO SYNC V3</span>
+                    <span class="login-dept-badge">TURBO SYNC V4</span>
                 </div>
 
                 <h2 class="login-portal-heading">Drive Berbagi Data</h2>
@@ -941,7 +1020,7 @@
 
                 <div class="login-card-foot">
                     <span>🔒 Akses Terlindungi</span>
-                    <span>Drive API v3 High-Speed</span>
+                    <span>Chunked Resumable API v3</span>
                 </div>
             </div>
         </div>
@@ -958,7 +1037,7 @@
                 <line x1="12" y1="3" x2="12" y2="15"></line>
             </svg>
             <h2 style="font-size: 22px; font-weight: 800; color: var(--text-primary); margin-bottom: 6px;">
-                Lepaskan File di Sini untuk Langsung Upload
+                Lepaskan File / Folder di Sini untuk Langsung Upload
             </h2>
             <p style="font-size: 14px; color: var(--amber-deep); font-weight: 700;" id="dropOverlayTargetText">
                 Folder Tujuan: Drive Berbagi Data (Tanpa Batas Ukuran File)
@@ -998,13 +1077,17 @@
                         <span>+ Folder Proyek</span>
                     </button>
 
-                    <button type="button" class="btn btn-primary" id="btnOpenUpload">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
-                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                            <polyline points="17 8 12 3 7 8"></polyline>
-                            <line x1="12" y1="3" x2="12" y2="15"></line>
-                        </svg>
-                        <span>Upload File</span>
+                    <!-- Upload Button V2 Animated Pill -->
+                    <button type="button" class="upload-v2-pill" id="btnOpenUpload">
+                        <div class="pill-fill" id="uploadBtnFill"></div>
+                        <span class="pill-content" id="uploadBtnContent">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                            <span>Upload File</span>
+                        </span>
                     </button>
 
                     <button type="button" class="btn btn-danger-soft" id="btnLogout" title="Keluar & Matikan Lampu">
@@ -1024,6 +1107,7 @@
                 <div class="sync-indicator">
                     <span class="status-dot" id="syncStatusDot"></span>
                     <span id="syncStatusText">Menghubungkan ke Google Drive...</span>
+                    <span class="sync-pill-badge" id="syncPillBadge" style="display:none;"></span>
                 </div>
                 <div style="font-size: 12px; color: var(--text-muted);" id="lastSyncTime">
                     Terakhir sync: -
@@ -1033,7 +1117,7 @@
             <div class="stats-grid">
                 <div class="stat-card">
                     <div class="stat-icon" style="background: #fef3c7; color: #b45309;">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                             <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
                         </svg>
                     </div>
@@ -1045,7 +1129,7 @@
 
                 <div class="stat-card">
                     <div class="stat-icon" style="background: #dbeafe; color: #1d4ed8;">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
                             <polyline points="14 2 14 8 20 8"></polyline>
                         </svg>
@@ -1058,7 +1142,7 @@
 
                 <div class="stat-card">
                     <div class="stat-icon" style="background: #dcfce7; color: #15803d;">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                             <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
                             <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
                             <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
@@ -1094,8 +1178,8 @@
             </div>
 
             <div class="folder-drop-hint">
-                <span>⚡ <strong>Upload Cepat:</strong> Seret (Drag & Drop) banyak file sekaligus langsung ke tabel di bawah (3 file paralel, tanpa batas 25MB).</span>
-                <span>🖱️ <strong>Klik Kanan</strong> pada folder untuk mengunci / menghapus.</span>
+                <span>⚡ <strong>Drag & Drop Seperti Google Drive:</strong> Seret banyak file / folder ke tabel atau langsung ke atas baris folder tujuan (Chunked 8MB, tanpa batas ukuran).</span>
+                <span>🖱️ <strong>Klik Kanan</strong> pada folder untuk membuat subfolder / mengunci / menghapus.</span>
             </div>
 
             <div class="table-wrapper" id="tableDropArea">
@@ -1110,6 +1194,11 @@
                     </thead>
                     <tbody id="driveTableBody"></tbody>
                 </table>
+                <div class="load-more-bar" id="loadMoreBar">
+                    <button type="button" class="btn btn-secondary btn-sm" id="btnLoadMore">
+                        Muat Item Lainnya...
+                    </button>
+                </div>
             </div>
         </main>
     </div>
@@ -1147,7 +1236,7 @@
         </div>
     </div>
 
-    <!-- Modal 2: Kunci / Buka Kunci Folder (Password: casrudin) -->
+    <!-- Modal 2: Kunci / Buka Kunci Folder -->
     <div class="modal-backdrop" id="folderLockModal">
         <div class="modal-card">
             <div class="modal-header">
@@ -1234,9 +1323,9 @@
 
     <!-- Floating Upload Progress Dock -->
     <div class="upload-progress-dock" id="uploadProgressDock">
-        <div class="dock-head">
-            <span id="dockHeaderText">Mengunggah ke Google Drive...</span>
-            <button type="button" id="btnCloseDock" style="background:none; border:none; color:#94a3b8; cursor:pointer; font-weight:800;">✕</button>
+        <div class="dock-head" id="dockHead">
+            <span id="dockHeaderText" style="display:flex; align-items:center; gap:8px;">Mengunggah ke Google Drive...</span>
+            <button type="button" id="btnCloseDock" style="background:none; border:none; color:#e2e8f0; cursor:pointer; font-weight:800;">✕</button>
         </div>
         <div class="dock-body" id="dockProgressBody"></div>
     </div>
@@ -1252,37 +1341,26 @@
         const AUTH_USER = "cas";
         const AUTH_PASS = "cas";
         const FOLDER_LOCK_PASS = "casrudin";
+        const CHUNK_SIZE = 8 * 1024 * 1024; // 8MB (kelipatan 256KB wajib Google Drive)
+        const CACHE_FRESH_MS = 15000;
 
         /* ==========================================================================
-           STATE & INSTANT CACHE
+           STATE & MEMORY CACHE RINGAN
            ========================================================================== */
         let currentFolderId = ROOT_FOLDER_ID;
         let folderHistory = [{ id: ROOT_FOLDER_ID, name: "Drive Berbagi Data" }];
         let currentItems = [];
-        let folderCache = new Map(); // Cache instan per folderId
+        let currentNextPageToken = null;
+        let itemMap = new Map();
+        let folderCache = new Map();
         let unlockedSessionFolders = new Set();
+        let pendingNewFolderParentId = ROOT_FOLDER_ID;
         let pendingLockContext = null;
         let pendingDeleteContext = null;
-
-        // Muat cache sebelumnya dari sessionStorage agar pembukaan pertama sangat cepat
-        try {
-            const savedCache = sessionStorage.getItem("dbd_folder_cache_v3");
-            if (savedCache) {
-                const parsed = JSON.parse(savedCache);
-                Object.keys(parsed).forEach(k => folderCache.set(k, parsed[k]));
-            }
-        } catch (e) {}
-
-        function persistCacheToSession() {
-            try {
-                const obj = {};
-                folderCache.forEach((val, key) => { obj[key] = val; });
-                sessionStorage.setItem("dbd_folder_cache_v3", JSON.stringify(obj));
-            } catch (e) {}
-        }
+        let activeFetchController = null;
 
         /* ==========================================================================
-           1. LAMP LOGIN GATEWAY
+           1. LAMP LOGIN GATEWAY (MATI SECARA DEFAULT)
            ========================================================================== */
         const lampGateway = document.getElementById("lampGateway");
         const appShell = document.getElementById("appShell");
@@ -1293,14 +1371,18 @@
         const cordKnob = document.getElementById("cordKnob");
         const cordKnobInner = document.getElementById("cordKnobInner");
 
-        function toggleLampState() {
-            const isDark = lampGateway.classList.toggle("is-dark");
-            shadeAssembly.style.transform = "rotate(-4deg)";
-            setTimeout(() => { shadeAssembly.style.transform = "rotate(0deg)"; }, 220);
-
-            lampHintCaption.textContent = isDark
+        function setLampState(dark) {
+            lampGateway.classList.toggle("is-dark", dark);
+            lampHintCaption.textContent = dark
                 ? "🌑 Lampu mati — tarik tali atau klik kap lampu untuk menyalakan"
                 : "💡 Tarik tali atau klik kap lampu untuk mematikan / menyalakan";
+        }
+
+        function toggleLampState() {
+            const willBeDark = !lampGateway.classList.contains("is-dark");
+            setLampState(willBeDark);
+            shadeAssembly.style.transform = "rotate(-4deg)";
+            setTimeout(() => { shadeAssembly.style.transform = "rotate(0deg)"; }, 220);
         }
 
         shadeAssembly.addEventListener("click", toggleLampState);
@@ -1331,10 +1413,7 @@
             cordLine.setAttribute("y2", 186);
             cordKnob.setAttribute("cy", 190);
             cordKnobInner.setAttribute("cy", 190);
-
-            if (deltaY > 12 || Math.abs(deltaY) < 5) {
-                toggleLampState();
-            }
+            if (deltaY > 12 || Math.abs(deltaY) < 5) toggleLampState();
         });
 
         const passwordInput = document.getElementById("passwordInput");
@@ -1378,72 +1457,113 @@
             localStorage.removeItem("dbd_auth");
             unlockedSessionFolders.clear();
             appShell.classList.remove("is-visible");
+            setLampState(true); // Pastikan lampu kembali mati saat keluar
             lampGateway.classList.remove("is-authenticated");
             document.getElementById("usernameInput").value = "";
             passwordInput.value = "";
-            showToast("Anda telah keluar dari sesi.");
+            showToast("Anda telah keluar dan lampu dimatikan.");
         });
 
         /* ==========================================================================
-           2. SINKRONISASI SUPER CEPAT (INSTANT CACHE + BACKGROUND REFRESH)
+           2. SINKRONISASI CEPAT + ANIMASI LOAD PILL
            ========================================================================== */
         const driveTableBody = document.getElementById("driveTableBody");
         const btnSync = document.getElementById("btnSync");
         const syncStatusDot = document.getElementById("syncStatusDot");
         const syncStatusText = document.getElementById("syncStatusText");
+        const syncPillBadge = document.getElementById("syncPillBadge");
         const lastSyncTime = document.getElementById("lastSyncTime");
+        const loadMoreBar = document.getElementById("loadMoreBar");
+        const btnLoadMore = document.getElementById("btnLoadMore");
+
+        function setSyncPill(state, text) {
+            if (!state) {
+                syncPillBadge.style.display = "none";
+                return;
+            }
+            syncPillBadge.style.display = "inline-flex";
+            syncPillBadge.className = "sync-pill-badge " + (state === "loading" ? "is-loading" : "is-done");
+            if (state === "loading") {
+                syncPillBadge.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="animation:spin 0.7s linear infinite;"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg><span>${escapeHtml(text)}</span>`;
+            } else {
+                syncPillBadge.innerHTML = `<svg class="check-svg-v2" style="width:15px;height:15px;stroke:#15803d;" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span>${escapeHtml(text)}</span>`;
+                setTimeout(() => { syncPillBadge.style.display = "none"; }, 2200);
+            }
+        }
 
         function renderSkeletonRows() {
-            driveTableBody.innerHTML = Array.from({ length: 4 }).map(() => `
+            driveTableBody.innerHTML = Array.from({ length: 5 }).map(() => `
                 <tr>
                     <td><div class="skeleton-line" style="width: 65%;"></div></td>
                     <td><div class="skeleton-line" style="width: 55%;"></div></td>
                     <td><div class="skeleton-line" style="width: 75%;"></div></td>
-                    <td><div class="skeleton-line" style="width: 80%; margin-left: auto;"></div></td>
+                    <td><div class="skeleton-line" style="width: 75%; margin-left: auto;"></div></td>
                 </tr>
             `).join("");
         }
 
-        async function fetchDriveData(folderId, forceRefresh = false) {
+        async function fetchDriveData(folderId, forceRefresh = false, appendPageToken = null) {
             const activeFolderName = folderHistory[folderHistory.length - 1]?.name || "Drive Berbagi Data";
             const cached = folderCache.get(folderId);
 
-            // Jika ada cache, tampilkan INSTAN (0ms) tanpa loading spinner penuh
-            if (cached) {
+            if (!appendPageToken && cached) {
                 currentItems = cached.items;
+                currentNextPageToken = cached.nextPageToken || null;
                 updateStatsAndRender();
                 syncStatusDot.classList.remove("is-warning");
                 syncStatusText.innerHTML = `<strong>Terhubung ke Google Drive</strong> — Folder Aktif: <code>${escapeHtml(activeFolderName)}</code>`;
                 lastSyncTime.textContent = "Terakhir sync: " + formatIndoDate(cached.syncedAt);
-            } else {
+
+                if (!forceRefresh && (Date.now() - cached.fetchedAt) < CACHE_FRESH_MS) {
+                    return; // Cache masih segar, 0 network request!
+                }
+            } else if (!appendPageToken) {
                 renderSkeletonRows();
             }
 
+            if (activeFetchController && !appendPageToken) {
+                activeFetchController.abort();
+            }
+            activeFetchController = new AbortController();
+
             btnSync.classList.add("is-spinning");
+            setSyncPill("loading", appendPageToken ? "Memuat lanjutan..." : "Sinkronisasi...");
 
             try {
-                const url = `${GAS_WEB_APP_URL}?action=list&folderId=${encodeURIComponent(folderId)}&_t=${Date.now()}`;
-                const response = await fetch(url);
+                let url = `${GAS_WEB_APP_URL}?action=list&folderId=${encodeURIComponent(folderId)}`;
+                if (appendPageToken) url += `&pageToken=${encodeURIComponent(appendPageToken)}`;
+                if (forceRefresh) url += `&refresh=1&_t=${Date.now()}`;
+
+                const response = await fetch(url, { signal: activeFetchController.signal });
                 const result = await response.json();
 
-                if (result.status === "success") {
-                    const combinedItems = [...result.folders, ...result.files];
-                    folderCache.set(folderId, { items: combinedItems, syncedAt: result.syncedAt });
-                    persistCacheToSession();
-
-                    // Perbarui tampilan hanya jika user masih berada di folder yang sama
-                    if (currentFolderId === folderId) {
-                        currentItems = combinedItems;
-                        updateStatsAndRender();
-                        syncStatusDot.classList.remove("is-warning");
-                        syncStatusText.innerHTML = `<strong>Terhubung ke Google Drive</strong> — Folder Aktif: <code>${escapeHtml(activeFolderName)}</code>`;
-                        lastSyncTime.textContent = "Terakhir sync: " + formatIndoDate(result.syncedAt);
-                    }
-                } else {
+                if (result.status !== "success") {
                     throw new Error(result.message || "Gagal memuat data.");
                 }
+
+                const newBatch = [...result.folders, ...result.files];
+                const combinedItems = appendPageToken ? [...currentItems, ...newBatch] : newBatch;
+
+                folderCache.set(folderId, {
+                    items: combinedItems,
+                    nextPageToken: result.nextPageToken || null,
+                    syncedAt: result.syncedAt,
+                    fetchedAt: Date.now()
+                });
+
+                if (currentFolderId === folderId) {
+                    currentItems = combinedItems;
+                    currentNextPageToken = result.nextPageToken || null;
+                    updateStatsAndRender();
+                    syncStatusDot.classList.remove("is-warning");
+                    syncStatusText.innerHTML = `<strong>Terhubung ke Google Drive</strong> — Folder Aktif: <code>${escapeHtml(activeFolderName)}</code>`;
+                    lastSyncTime.textContent = "Terakhir sync: " + formatIndoDate(result.syncedAt);
+                    setSyncPill("done", "Tersinkron");
+                }
             } catch (err) {
-                if (!cached) {
+                if (err.name === "AbortError") return;
+                setSyncPill(null);
+                if (!cached && !appendPageToken) {
                     syncStatusDot.classList.add("is-warning");
                     syncStatusText.textContent = "Gagal terhubung ke Google Drive: " + err.message;
                     driveTableBody.innerHTML = `
@@ -1453,24 +1573,36 @@
                                 <p>${escapeHtml(err.message)}</p>
                             </div>
                         </td></tr>`;
+                } else {
+                    showToast("Gagal sinkronisasi: " + err.message);
                 }
             } finally {
                 btnSync.classList.remove("is-spinning");
+                btnLoadMore.disabled = false;
+                btnLoadMore.textContent = "Muat Item Lainnya...";
             }
         }
 
         btnSync.addEventListener("click", () => {
             fetchDriveData(currentFolderId, true);
-            showToast("Menyinkronkan data terbaru...");
+        });
+
+        btnLoadMore.addEventListener("click", () => {
+            if (!currentNextPageToken) return;
+            btnLoadMore.disabled = true;
+            btnLoadMore.textContent = "Memuat...";
+            fetchDriveData(currentFolderId, false, currentNextPageToken);
         });
 
         function updateStatsAndRender() {
+            itemMap.clear();
             let folderCount = 0;
             let fileCount = 0;
             let totalBytes = 0;
 
             for (let i = 0; i < currentItems.length; i++) {
                 const it = currentItems[i];
+                itemMap.set(it.id, it);
                 if (it.type === "folder") {
                     folderCount++;
                 } else {
@@ -1482,8 +1614,81 @@
             document.getElementById("statFolders").textContent = folderCount;
             document.getElementById("statFiles").textContent = fileCount;
             document.getElementById("statSize").textContent = formatFileSize(totalBytes);
+            loadMoreBar.classList.toggle("is-visible", Boolean(currentNextPageToken));
 
             renderTable();
+        }
+
+        function buildRowHtml(item) {
+            const createdStr = formatIndoDate(item.createdDate);
+            const updatedStr = formatIndoDate(item.updatedDate);
+
+            if (item.type === "folder") {
+                const isLocked = Boolean(item.isLocked);
+                const isUnlockedInSession = unlockedSessionFolders.has(item.id);
+                const lockBadge = isLocked
+                    ? `<span class="lock-pill">${isUnlockedInSession ? "🔓 Terbuka" : "🔒 Terkunci"}</span>`
+                    : "";
+
+                return `
+                    <tr data-id="${item.id}" data-type="folder">
+                        <td>
+                            <div class="item-name-cell" data-action="open-folder">
+                                <div class="file-badge-icon icon-folder ${isLocked ? 'is-locked' : ''}">
+                                    ${isLocked ? "🔒" : "📁"}
+                                </div>
+                                <div>
+                                    <div class="item-title">${escapeHtml(item.name)} ${lockBadge}</div>
+                                    <div class="item-sub">${isLocked ? "Folder Terkunci • Klik kanan untuk buka" : "Folder Proyek • Drop file di sini atau klik untuk buka"}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td><span style="font-weight:700; color:#b45309; font-size:12px;">Folder Proyek</span></td>
+                        <td class="date-cell">
+                            <span>Diubah: ${updatedStr}</span>
+                            <small>Dibuat: ${createdStr}</small>
+                        </td>
+                        <td>
+                            <div class="action-group">
+                                <button type="button" class="btn btn-amber-soft btn-sm" data-action="open-folder">
+                                    ${isLocked && !isUnlockedInSession ? "🔑 Buka" : "Buka →"}
+                                </button>
+                                <button type="button" class="btn btn-secondary btn-sm" data-action="toggle-lock" title="${isLocked ? 'Buka Kunci Permanen' : 'Kunci Folder'}">
+                                    ${isLocked ? "🔓" : "🔒"}
+                                </button>
+                                <button type="button" class="btn btn-danger-soft btn-sm" data-action="delete-item" title="Hapus Folder">
+                                    🗑️
+                                </button>
+                            </div>
+                        </td>
+                    </tr>`;
+            }
+
+            const meta = getFileVisualMeta(item);
+            return `
+                <tr data-id="${item.id}" data-type="file">
+                    <td>
+                        <div class="item-name-cell" data-action="preview-file">
+                            <div class="file-badge-icon ${meta.cls}">${meta.label}</div>
+                            <div>
+                                <div class="item-title">${escapeHtml(item.name)}</div>
+                                <div class="item-sub">${meta.desc}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td><strong style="font-size:12.5px; color:var(--text-primary);">${formatFileSize(item.size)}</strong></td>
+                    <td class="date-cell">
+                        <span>Diubah: ${updatedStr}</span>
+                        <small>Dibuat: ${createdStr}</small>
+                    </td>
+                    <td>
+                        <div class="action-group">
+                            <button type="button" class="btn btn-secondary btn-sm" data-action="preview-file">👁️ Preview</button>
+                            <a href="${item.downloadUrl}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">⬇️ Download</a>
+                            <button type="button" class="btn btn-danger-soft btn-sm" data-action="delete-item" title="Hapus File">🗑️</button>
+                        </div>
+                    </td>
+                </tr>`;
         }
 
         function renderTable() {
@@ -1507,109 +1712,68 @@
                     <tr><td colspan="4">
                         <div class="empty-state">
                             <h3>Folder ini masih kosong</h3>
-                            <p>Seret (drag & drop) file langsung ke sini untuk upload otomatis, atau klik <strong>+ Folder Proyek</strong>.</p>
+                            <p>Seret (drag & drop) file atau folder langsung ke sini, atau klik <strong>+ Folder Proyek</strong>.</p>
                         </div>
                     </td></tr>`;
                 return;
             }
 
-            const rows = new Array(filtered.length);
+            // Render cepat 70 baris pertama, sisanya di frame berikutnya agar tidak nge-lag
+            const firstChunk = filtered.slice(0, 70).map(buildRowHtml).join("");
+            driveTableBody.innerHTML = firstChunk;
 
-            for (let idx = 0; idx < filtered.length; idx++) {
-                const item = filtered[idx];
-                const createdStr = formatIndoDate(item.createdDate);
-                const updatedStr = formatIndoDate(item.updatedDate);
-
-                if (item.type === "folder") {
-                    const isLocked = Boolean(item.isLocked);
-                    const isUnlockedInSession = unlockedSessionFolders.has(item.id);
-                    const lockBadge = isLocked
-                        ? `<span class="lock-pill">${isUnlockedInSession ? "🔓 Terbuka Sementara" : "🔒 Terkunci"}</span>`
-                        : "";
-
-                    rows[idx] = `
-                        <tr oncontextmenu="handleRowContextMenu(event, '${item.id}', 'folder')">
-                            <td>
-                                <div class="item-name-cell" onclick="handleFolderClick('${item.id}', '${escapeAttr(item.name)}', ${isLocked})">
-                                    <div class="file-badge-icon icon-folder ${isLocked ? 'is-locked' : ''}">
-                                        ${isLocked
-                                            ? `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`
-                                            : `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>`
-                                        }
-                                    </div>
-                                    <div>
-                                        <div class="item-title">${escapeHtml(item.name)} ${lockBadge}</div>
-                                        <div class="item-sub">${isLocked ? "Folder Terkunci • Klik kanan untuk buka kunci" : "Folder Proyek • Klik untuk membuka & drag-drop file di dalamnya"}</div>
-                                    </div>
-                                </div>
-                            </td>
-                            <td><span style="font-weight:700; color:#b45309; font-size:12px;">Folder Proyek</span></td>
-                            <td class="date-cell">
-                                <span>Diubah: ${updatedStr}</span>
-                                <small>Dibuat: ${createdStr}</small>
-                            </td>
-                            <td>
-                                <div class="action-group">
-                                    <button type="button" class="btn btn-amber-soft btn-sm" onclick="handleFolderClick('${item.id}', '${escapeAttr(item.name)}', ${isLocked})">
-                                        ${isLocked && !isUnlockedInSession ? "🔑 Buka" : "Buka →"}
-                                    </button>
-                                    <button type="button" class="btn btn-secondary btn-sm" onclick="promptFolderLockAction('${isLocked ? 'unlock' : 'lock'}', '${item.id}', '${escapeAttr(item.name)}')" title="${isLocked ? 'Buka Kunci Permanen' : 'Kunci Folder'}">
-                                        ${isLocked ? "🔓" : "🔒"}
-                                    </button>
-                                    <button type="button" class="btn btn-danger-soft btn-sm" onclick="promptDeleteItem('${item.id}', '${escapeAttr(item.name)}', 'folder', ${isLocked})" title="Hapus Folder">
-                                        🗑️
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>`;
-                } else {
-                    const meta = getFileVisualMeta(item);
-                    rows[idx] = `
-                        <tr oncontextmenu="handleRowContextMenu(event, '${item.id}', 'file')">
-                            <td>
-                                <div class="item-name-cell" onclick="openPreviewModal('${escapeAttr(item.name)}', '${item.previewUrl}', '${item.downloadUrl}')">
-                                    <div class="file-badge-icon ${meta.cls}">${meta.label}</div>
-                                    <div>
-                                        <div class="item-title">${escapeHtml(item.name)}</div>
-                                        <div class="item-sub">${meta.desc}</div>
-                                    </div>
-                                </div>
-                            </td>
-                            <td><strong style="font-size:12.5px; color:var(--text-primary);">${formatFileSize(item.size)}</strong></td>
-                            <td class="date-cell">
-                                <span>Diubah: ${updatedStr}</span>
-                                <small>Dibuat: ${createdStr}</small>
-                            </td>
-                            <td>
-                                <div class="action-group">
-                                    <button type="button" class="btn btn-secondary btn-sm" onclick="openPreviewModal('${escapeAttr(item.name)}', '${item.previewUrl}', '${item.downloadUrl}')">
-                                        👁️ Preview
-                                    </button>
-                                    <a href="${item.downloadUrl}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">
-                                        ⬇️ Download
-                                    </a>
-                                    <button type="button" class="btn btn-danger-soft btn-sm" onclick="promptDeleteItem('${item.id}', '${escapeAttr(item.name)}', 'file', false)" title="Hapus File">
-                                        🗑️
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>`;
-                }
+            if (filtered.length > 70) {
+                let offset = 70;
+                const renderNextBatch = () => {
+                    if (offset >= filtered.length) return;
+                    const slice = filtered.slice(offset, offset + 70).map(buildRowHtml).join("");
+                    driveTableBody.insertAdjacentHTML("beforeend", slice);
+                    offset += 70;
+                    if (offset < filtered.length) requestAnimationFrame(renderNextBatch);
+                };
+                requestAnimationFrame(renderNextBatch);
             }
-
-            driveTableBody.innerHTML = rows.join("");
         }
 
-        // Debounce search agar ketikan ringan tanpa lag
+        // Event Delegation di tbody (ringan & kebal karakter spesial)
+        driveTableBody.addEventListener("click", (e) => {
+            const actionEl = e.target.closest("[data-action]");
+            if (!actionEl) return;
+            const tr = actionEl.closest("tr[data-id]");
+            if (!tr) return;
+            const item = itemMap.get(tr.dataset.id);
+            if (!item) return;
+
+            const action = actionEl.dataset.action;
+            if (action === "open-folder") {
+                handleFolderClick(item.id, item.name, Boolean(item.isLocked));
+            } else if (action === "toggle-lock") {
+                promptFolderLockAction(item.isLocked ? "unlock" : "lock", item.id, item.name);
+            } else if (action === "delete-item") {
+                promptDeleteItem(item.id, item.name, item.type, Boolean(item.isLocked));
+            } else if (action === "preview-file") {
+                openPreviewModal(item.name, item.previewUrl, item.downloadUrl);
+            }
+        });
+
+        driveTableBody.addEventListener("contextmenu", (e) => {
+            const tr = e.target.closest("tr[data-id]");
+            if (!tr) return;
+            const item = itemMap.get(tr.dataset.id);
+            if (!item) return;
+            handleRowContextMenu(e, item);
+        });
+
+        // Debounce search
         let searchTimer = null;
         document.getElementById("searchInput").addEventListener("input", () => {
             clearTimeout(searchTimer);
-            searchTimer = setTimeout(renderTable, 140);
+            searchTimer = setTimeout(renderTable, 120);
         });
         document.getElementById("typeFilter").addEventListener("change", renderTable);
 
         /* ==========================================================================
-           3. NAVIGASI FOLDER & KUNCI FOLDER (PASSWORD: casrudin)
+           3. NAVIGASI FOLDER & KUNCI FOLDER
            ========================================================================== */
         function handleFolderClick(folderId, folderName, isLocked) {
             if (isLocked && !unlockedSessionFolders.has(folderId)) {
@@ -1620,6 +1784,7 @@
         }
 
         function openProjectFolder(folderId, folderName) {
+            if (currentFolderId === folderId) return;
             currentFolderId = folderId;
             folderHistory.push({ id: folderId, name: folderName });
             renderBreadcrumbs();
@@ -1639,15 +1804,20 @@
             nav.innerHTML = folderHistory.map((crumb, idx) => {
                 const isLast = idx === folderHistory.length - 1;
                 const sep = idx > 0 ? `<span style="color:#94a3b8;">/</span>` : "";
-                return `${sep}<button type="button" class="crumb-item ${isLast ? 'is-active' : ''}" onclick="navigateToBreadcrumb(${idx})">
+                return `${sep}<button type="button" class="crumb-item ${isLast ? 'is-active' : ''}" data-crumb="${idx}">
                     ${idx === 0 ? "🏠" : "📁"} ${escapeHtml(crumb.name)}
                 </button>`;
             }).join("");
 
             const currentName = folderHistory[folderHistory.length - 1].name;
-            document.getElementById("newFolderTargetLabel").textContent = currentName;
             document.getElementById("dropOverlayTargetText").textContent = `Folder Tujuan: ${currentName} (Tanpa Batas Ukuran File)`;
         }
+
+        document.getElementById("breadcrumbNav").addEventListener("click", (e) => {
+            const btn = e.target.closest("[data-crumb]");
+            if (!btn) return;
+            navigateToBreadcrumb(Number(btn.dataset.crumb));
+        });
 
         function promptFolderLockAction(mode, folderId, folderName) {
             pendingLockContext = { mode, folderId, folderName };
@@ -1713,6 +1883,7 @@
                     body: JSON.stringify({
                         action: "toggleFolderLock",
                         folderId: folderId,
+                        parentId: currentFolderId,
                         lock: mode === "lock",
                         password: passVal
                     })
@@ -1722,10 +1893,8 @@
                     const shouldLock = mode === "lock";
                     if (shouldLock) unlockedSessionFolders.delete(folderId);
 
-                    // Optimistic update langsung di tabel & cache
                     currentItems = currentItems.map(it => it.id === folderId ? { ...it, isLocked: shouldLock } : it);
-                    folderCache.set(currentFolderId, { items: currentItems, syncedAt: new Date().toISOString() });
-                    persistCacheToSession();
+                    folderCache.set(currentFolderId, { items: currentItems, nextPageToken: currentNextPageToken, syncedAt: new Date().toISOString(), fetchedAt: Date.now() });
                     updateStatsAndRender();
 
                     closeModal("folderLockModal");
@@ -1742,58 +1911,58 @@
         });
 
         /* ==========================================================================
-           4. MENU KLIK KANAN (CONTEXT MENU)
+           4. CONTEXT MENU KLIK KANAN (TERMASUK + BUAT SUBFOLDER DI SINI)
            ========================================================================== */
         const contextMenu = document.getElementById("contextMenu");
+        let activeContextItem = null;
 
-        function handleRowContextMenu(e, itemId, itemType) {
+        function handleRowContextMenu(e, item) {
             e.preventDefault();
-            const item = currentItems.find(i => i.id === itemId);
-            if (!item) return;
-
+            activeContextItem = item;
             document.getElementById("ctxHeaderTitle").textContent = item.name;
             const menuItemsEl = document.getElementById("ctxMenuItems");
 
-            if (itemType === "folder") {
+            if (item.type === "folder") {
                 const isLocked = Boolean(item.isLocked);
                 menuItemsEl.innerHTML = `
-                    <button type="button" class="ctx-item" onclick="closeContextMenu(); handleFolderClick('${item.id}', '${escapeAttr(item.name)}', ${isLocked})">
-                        <span>📂</span> <span>Buka Folder Proyek</span>
-                    </button>
-                    <button type="button" class="ctx-item" onclick="closeContextMenu(); promptFolderLockAction('${isLocked ? 'unlock' : 'lock'}', '${item.id}', '${escapeAttr(item.name)}')">
-                        <span>${isLocked ? "🔓" : "🔒"}</span> <span>${isLocked ? "Buka Kunci Folder" : "Kunci Folder"}</span>
-                    </button>
-                    <button type="button" class="ctx-item is-danger" onclick="closeContextMenu(); promptDeleteItem('${item.id}', '${escapeAttr(item.name)}', 'folder', ${isLocked})">
-                        <span>🗑️</span> <span>Hapus Folder</span>
-                    </button>
+                    <button type="button" class="ctx-item" data-ctx="open"><span>📂</span><span>Buka Folder Proyek</span></button>
+                    <button type="button" class="ctx-item" data-ctx="new-subfolder"><span>➕</span><span>Buat Subfolder di Sini</span></button>
+                    <button type="button" class="ctx-item" data-ctx="lock"><span>${isLocked ? "🔓" : "🔒"}</span><span>${isLocked ? "Buka Kunci Folder" : "Kunci Folder"}</span></button>
+                    <button type="button" class="ctx-item is-danger" data-ctx="delete"><span>🗑️</span><span>Hapus Folder</span></button>
                 `;
             } else {
                 menuItemsEl.innerHTML = `
-                    <button type="button" class="ctx-item" onclick="closeContextMenu(); openPreviewModal('${escapeAttr(item.name)}', '${item.previewUrl}', '${item.downloadUrl}')">
-                        <span>👁️</span> <span>Preview File</span>
-                    </button>
-                    <a href="${item.downloadUrl}" target="_blank" rel="noopener" class="ctx-item" onclick="closeContextMenu()" style="text-decoration:none;">
-                        <span>⬇️</span> <span>Download File</span>
-                    </a>
-                    <button type="button" class="ctx-item is-danger" onclick="closeContextMenu(); promptDeleteItem('${item.id}', '${escapeAttr(item.name)}', 'file', false)">
-                        <span>🗑️</span> <span>Hapus File</span>
-                    </button>
+                    <button type="button" class="ctx-item" data-ctx="preview"><span>👁️</span><span>Preview File</span></button>
+                    <a href="${item.downloadUrl}" target="_blank" rel="noopener" class="ctx-item" data-ctx="download"><span>⬇️</span><span>Download File</span></a>
+                    <button type="button" class="ctx-item is-danger" data-ctx="delete"><span>🗑️</span><span>Hapus File</span></button>
                 `;
             }
 
             contextMenu.classList.add("is-open");
-            const posX = Math.min(e.clientX, window.innerWidth - 235);
-            const posY = Math.min(e.clientY, window.innerHeight - 170);
-            contextMenu.style.left = posX + "px";
-            contextMenu.style.top = posY + "px";
+            contextMenu.style.left = Math.min(e.clientX, window.innerWidth - 240) + "px";
+            contextMenu.style.top = Math.min(e.clientY, window.innerHeight - 190) + "px";
         }
+
+        contextMenu.addEventListener("click", (e) => {
+            const btn = e.target.closest("[data-ctx]");
+            if (!btn || !activeContextItem) return;
+            const act = btn.dataset.ctx;
+            const item = activeContextItem;
+            closeContextMenu();
+
+            if (act === "open") handleFolderClick(item.id, item.name, Boolean(item.isLocked));
+            else if (act === "new-subfolder") openNewFolderModal(item.id, item.name);
+            else if (act === "lock") promptFolderLockAction(item.isLocked ? "unlock" : "lock", item.id, item.name);
+            else if (act === "preview") openPreviewModal(item.name, item.previewUrl, item.downloadUrl);
+            else if (act === "delete") promptDeleteItem(item.id, item.name, item.type, Boolean(item.isLocked));
+        });
 
         function closeContextMenu() { contextMenu.classList.remove("is-open"); }
         document.addEventListener("click", (e) => { if (!contextMenu.contains(e.target)) closeContextMenu(); });
         document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeContextMenu(); });
 
         /* ==========================================================================
-           5. HAPUS FILE ATAU FOLDER (OPTIMISTIC DELETE)
+           5. HAPUS FILE ATAU FOLDER
            ========================================================================== */
         function promptDeleteItem(id, name, type, isLocked) {
             pendingDeleteContext = { id, name, type, isLocked };
@@ -1810,7 +1979,6 @@
                 lockBox.style.display = "none";
                 passInput.required = false;
             }
-
             openModal("deleteConfirmModal");
         }
 
@@ -1837,17 +2005,16 @@
                     body: JSON.stringify({
                         action: "deleteItem",
                         itemId: id,
+                        parentId: currentFolderId,
                         itemType: type,
                         password: passVal
                     })
                 });
                 const data = await res.json();
                 if (data.status === "success") {
-                    // Hapus instan dari tampilan & cache tanpa perlu reload penuh
                     currentItems = currentItems.filter(it => it.id !== id);
                     folderCache.delete(id);
-                    folderCache.set(currentFolderId, { items: currentItems, syncedAt: new Date().toISOString() });
-                    persistCacheToSession();
+                    folderCache.set(currentFolderId, { items: currentItems, nextPageToken: currentNextPageToken, syncedAt: new Date().toISOString(), fetchedAt: Date.now() });
                     updateStatsAndRender();
 
                     closeModal("deleteConfirmModal");
@@ -1864,13 +2031,36 @@
         });
 
         /* ==========================================================================
-           6. TAMBAH FOLDER PROYEK BARU (OPTIMISTIC INSERT)
+           6. TAMBAH FOLDER PROYEK / SUBFOLDER BARU
            ========================================================================== */
-        document.getElementById("btnOpenNewFolder").addEventListener("click", () => {
+        function openNewFolderModal(parentId, parentName) {
+            pendingNewFolderParentId = parentId || currentFolderId;
+            document.getElementById("newFolderTargetLabel").textContent = parentName || folderHistory[folderHistory.length - 1].name;
             document.getElementById("folderNameInput").value = "";
             openModal("newFolderModal");
             setTimeout(() => document.getElementById("folderNameInput").focus(), 60);
+        }
+
+        document.getElementById("btnOpenNewFolder").addEventListener("click", () => {
+            openNewFolderModal(currentFolderId, folderHistory[folderHistory.length - 1].name);
         });
+
+        async function createDriveFolder(parentId, folderName) {
+            const res = await fetch(GAS_WEB_APP_URL, {
+                method: "POST",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify({
+                    action: "createFolder",
+                    parentId: parentId,
+                    folderName: folderName
+                })
+            });
+            const data = await res.json();
+            if (data.status !== "success" || !data.folder) {
+                throw new Error(data.message || "Gagal membuat folder");
+            }
+            return data.folder;
+        }
 
         document.getElementById("newFolderForm").addEventListener("submit", async (e) => {
             e.preventDefault();
@@ -1882,29 +2072,21 @@
             btnSubmit.textContent = "Membuat...";
 
             try {
-                const res = await fetch(GAS_WEB_APP_URL, {
-                    method: "POST",
-                    headers: { "Content-Type": "text/plain;charset=utf-8" },
-                    body: JSON.stringify({
-                        action: "createFolder",
-                        parentId: currentFolderId,
-                        folderName: folderName
-                    })
-                });
-                const data = await res.json();
-                if (data.status === "success" && data.folder) {
-                    currentItems = [data.folder, ...currentItems];
-                    folderCache.set(currentFolderId, { items: currentItems, syncedAt: new Date().toISOString() });
-                    persistCacheToSession();
-                    updateStatsAndRender();
+                const targetParent = pendingNewFolderParentId;
+                const created = await createDriveFolder(targetParent, folderName);
 
-                    showToast(`Folder Proyek "${folderName}" berhasil dibuat!`);
-                    closeModal("newFolderModal");
+                if (targetParent === currentFolderId) {
+                    currentItems = [created, ...currentItems];
+                    folderCache.set(currentFolderId, { items: currentItems, nextPageToken: currentNextPageToken, syncedAt: new Date().toISOString(), fetchedAt: Date.now() });
+                    updateStatsAndRender();
                 } else {
-                    showToast("Gagal membuat folder: " + data.message);
+                    folderCache.delete(targetParent);
                 }
+
+                showToast(`Folder "${folderName}" berhasil dibuat!`);
+                closeModal("newFolderModal");
             } catch (err) {
-                showToast("Terjadi kesalahan jaringan: " + err.message);
+                showToast("Gagal membuat folder: " + err.message);
             } finally {
                 btnSubmit.disabled = false;
                 btnSubmit.textContent = "Buat Folder Proyek";
@@ -1912,19 +2094,54 @@
         });
 
         /* ==========================================================================
-           7. UPLOAD FILE PARALEL RINGAN (3 STREAM SEKALIGUS, TANPA BATAS 25MB)
+           7. UPLOAD CHUNKED RESUMABLE (TANPA BATAS FILE, DRAG & DROP FOLDER, ANIMASI V2)
            ========================================================================== */
         const directFilePickerInput = document.getElementById("directFilePickerInput");
         const fullpageDropOverlay = document.getElementById("fullpageDropOverlay");
         const uploadProgressDock = document.getElementById("uploadProgressDock");
+        const dockHead = document.getElementById("dockHead");
         const dockProgressBody = document.getElementById("dockProgressBody");
         const dockHeaderText = document.getElementById("dockHeaderText");
+        const btnOpenUpload = document.getElementById("btnOpenUpload");
+        const uploadBtnFill = document.getElementById("uploadBtnFill");
+        const uploadBtnContent = document.getElementById("uploadBtnContent");
 
-        document.getElementById("btnOpenUpload").addEventListener("click", () => directFilePickerInput.click());
+        function setUploadButtonState(state, pct = 0) {
+            if (state === "uploading") {
+                btnOpenUpload.classList.remove("is-done");
+                btnOpenUpload.classList.add("is-uploading");
+                uploadBtnFill.style.width = pct + "%";
+                uploadBtnContent.innerHTML = `
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="animation:spin 0.8s linear infinite;"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+                    <span>Uploading ${pct}%</span>`;
+            } else if (state === "done") {
+                btnOpenUpload.classList.remove("is-uploading");
+                btnOpenUpload.classList.add("is-done");
+                uploadBtnFill.style.width = "0%";
+                uploadBtnContent.innerHTML = `
+                    <svg class="check-svg-v2" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span>Terkirim!</span>`;
+                setTimeout(() => setUploadButtonState("idle"), 2800);
+            } else {
+                btnOpenUpload.classList.remove("is-uploading", "is-done");
+                uploadBtnFill.style.width = "0%";
+                uploadBtnContent.innerHTML = `
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    <span>Upload File</span>`;
+            }
+        }
+
+        btnOpenUpload.addEventListener("click", () => directFilePickerInput.click());
 
         directFilePickerInput.addEventListener("change", (e) => {
-            const files = Array.from(e.target.files);
-            if (files.length > 0) uploadFilesParallel(files);
+            const files = Array.from(e.target.files || []);
+            if (files.length > 0) {
+                uploadEntriesQueue(files.map(f => ({ file: f, targetFolderId: currentFolderId })));
+            }
             directFilePickerInput.value = "";
         });
 
@@ -1933,6 +2150,15 @@
         });
 
         let dragCounter = 0;
+        let highlightedFolderRow = null;
+
+        function clearRowDropHighlight() {
+            if (highlightedFolderRow) {
+                highlightedFolderRow.classList.remove("is-drop-target");
+                highlightedFolderRow = null;
+            }
+        }
+
         window.addEventListener("dragenter", (e) => {
             if (!appShell.classList.contains("is-visible")) return;
             if (e.dataTransfer && Array.from(e.dataTransfer.types).includes("Files")) {
@@ -1941,48 +2167,141 @@
                 fullpageDropOverlay.classList.add("is-active");
             }
         });
+
         window.addEventListener("dragover", (e) => {
-            if (appShell.classList.contains("is-visible")) e.preventDefault();
+            if (!appShell.classList.contains("is-visible")) return;
+            e.preventDefault();
+            const tr = e.target.closest && e.target.closest("tr[data-type='folder']");
+            if (tr !== highlightedFolderRow) {
+                clearRowDropHighlight();
+                if (tr) {
+                    tr.classList.add("is-drop-target");
+                    highlightedFolderRow = tr;
+                }
+            }
         });
+
         window.addEventListener("dragleave", () => {
             if (!appShell.classList.contains("is-visible")) return;
             dragCounter--;
-            if (dragCounter <= 0) { dragCounter = 0; fullpageDropOverlay.classList.remove("is-active"); }
+            if (dragCounter <= 0) {
+                dragCounter = 0;
+                fullpageDropOverlay.classList.remove("is-active");
+                clearRowDropHighlight();
+            }
         });
-        window.addEventListener("drop", (e) => {
+
+        window.addEventListener("drop", async (e) => {
             if (!appShell.classList.contains("is-visible")) return;
             e.preventDefault();
             dragCounter = 0;
             fullpageDropOverlay.classList.remove("is-active");
+
+            // Jika di-drop tepat di atas baris folder, upload ke dalam folder tersebut!
+            let dropTargetFolderId = currentFolderId;
+            if (highlightedFolderRow && highlightedFolderRow.dataset.id) {
+                const targetItem = itemMap.get(highlightedFolderRow.dataset.id);
+                if (targetItem && (!targetItem.isLocked || unlockedSessionFolders.has(targetItem.id))) {
+                    dropTargetFolderId = targetItem.id;
+                    showToast(`Mengupload ke folder "${targetItem.name}"...`);
+                }
+            }
+            clearRowDropHighlight();
+
+            const items = e.dataTransfer.items;
+            if (items && items.length > 0 && items[0].webkitGetAsEntry) {
+                const tasks = await collectDropTasks(items, dropTargetFolderId);
+                if (tasks.length > 0) uploadEntriesQueue(tasks);
+                return;
+            }
+
             const files = Array.from(e.dataTransfer.files || []);
-            if (files.length > 0) uploadFilesParallel(files);
+            if (files.length > 0) {
+                uploadEntriesQueue(files.map(f => ({ file: f, targetFolderId: dropTargetFolderId })));
+            }
         });
 
-        async function uploadFilesParallel(files) {
+        // Kumpulkan file & buat folder secara rekursif jika user drag folder dari komputer
+        async function collectDropTasks(dataTransferItems, baseFolderId) {
+            const entries = [];
+            for (let i = 0; i < dataTransferItems.length; i++) {
+                const entry = dataTransferItems[i].webkitGetAsEntry();
+                if (entry) entries.push(entry);
+            }
+            const tasks = [];
+
+            async function traverse(entry, parentId) {
+                if (entry.isFile) {
+                    const file = await new Promise((res, rej) => entry.file(res, rej));
+                    tasks.push({ file, targetFolderId: parentId });
+                } else if (entry.isDirectory) {
+                    const created = await createDriveFolder(parentId, entry.name);
+                    if (parentId === currentFolderId) {
+                        currentItems = [created, ...currentItems];
+                        updateStatsAndRender();
+                    }
+                    const reader = entry.createReader();
+                    const children = await readAllDirectoryEntries(reader);
+                    for (const child of children) {
+                        await traverse(child, created.id);
+                    }
+                }
+            }
+
+            for (const entry of entries) {
+                await traverse(entry, baseFolderId);
+            }
+            return tasks;
+        }
+
+        function readAllDirectoryEntries(reader) {
+            return new Promise((resolve, reject) => {
+                const all = [];
+                function readBatch() {
+                    reader.readEntries((batch) => {
+                        if (!batch.length) resolve(all);
+                        else {
+                            all.push(...batch);
+                            readBatch();
+                        }
+                    }, reject);
+                }
+                readBatch();
+            });
+        }
+
+        async function uploadEntriesQueue(tasks) {
             uploadProgressDock.classList.add("is-open");
-            dockHeaderText.textContent = `Mengunggah ${files.length} file (Turbo Stream)...`;
+            dockHead.classList.remove("is-complete");
+            dockHeaderText.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="animation:spin 0.8s linear infinite;"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg><span>Mengunggah ${tasks.length} file...</span>`;
             dockProgressBody.innerHTML = "";
 
-            const targetFolder = currentFolderId;
-            const uiTasks = files.map((file, idx) => {
+            const fileProgress = new Array(tasks.length).fill(0);
+            const updateGlobalProgress = () => {
+                const avg = Math.round(fileProgress.reduce((a, b) => a + b, 0) / tasks.length);
+                setUploadButtonState("uploading", avg);
+            };
+            updateGlobalProgress();
+
+            const uiTasks = tasks.map((t, idx) => {
                 const itemId = `up-${Date.now()}-${idx}`;
                 dockProgressBody.insertAdjacentHTML("beforeend", `
                     <div class="dock-item" id="${itemId}">
                         <div class="dock-item-top">
-                            <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:68%;">${escapeHtml(file.name)} (${formatFileSize(file.size)})</span>
-                            <span id="${itemId}-pct" style="color:var(--amber-deep);">Antre</span>
+                            <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:68%;">${escapeHtml(t.file.name)} (${formatFileSize(t.file.size)})</span>
+                            <span id="${itemId}-pct" style="color:var(--amber-deep); font-weight:700;">Antre</span>
                         </div>
                         <div class="progress-track">
                             <div class="progress-fill" id="${itemId}-bar"></div>
                         </div>
                     </div>
                 `);
-                return { file, itemId };
+                return { ...t, itemId, idx };
             });
 
-            // Jalankan hingga 3 file bersamaan (Concurrent Worker Pool)
             let cursor = 0;
             const concurrency = Math.min(3, uiTasks.length);
+            let successCount = 0;
 
             async function worker() {
                 while (cursor < uiTasks.length) {
@@ -1991,24 +2310,27 @@
                     const barEl = document.getElementById(`${task.itemId}-bar`);
 
                     try {
-                        const createdFileObj = await uploadSingleFileFast(task.file, targetFolder, (percent) => {
+                        const createdFileObj = await uploadSingleFileResumable(task.file, task.targetFolderId, (percent) => {
+                            fileProgress[task.idx] = percent;
                             pctEl.textContent = percent + "%";
                             barEl.style.width = percent + "%";
+                            updateGlobalProgress();
                         });
 
-                        pctEl.textContent = "✓ Selesai";
-                        pctEl.style.color = "#15803d";
+                        successCount++;
+                        fileProgress[task.idx] = 100;
+                        pctEl.innerHTML = `<span style="color:#15803d; display:inline-flex; align-items:center; gap:3px;">✓ Selesai</span>`;
                         barEl.style.width = "100%";
-                        barEl.style.background = "#10b981";
+                        barEl.classList.add("is-done");
 
-                        // Langsung tambahkan file ke tabel tanpa menunggu reload penuh!
-                        if (createdFileObj && currentFolderId === targetFolder) {
+                        if (createdFileObj && currentFolderId === task.targetFolderId) {
                             const foldersOnly = currentItems.filter(i => i.type === "folder");
                             const filesOnly = currentItems.filter(i => i.type === "file" && i.id !== createdFileObj.id);
                             currentItems = [...foldersOnly, createdFileObj, ...filesOnly];
-                            folderCache.set(targetFolder, { items: currentItems, syncedAt: new Date().toISOString() });
-                            persistCacheToSession();
+                            folderCache.set(task.targetFolderId, { items: currentItems, nextPageToken: currentNextPageToken, syncedAt: new Date().toISOString(), fetchedAt: Date.now() });
                             updateStatsAndRender();
+                        } else {
+                            folderCache.delete(task.targetFolderId);
                         }
                     } catch (err) {
                         pctEl.textContent = "✕ Gagal";
@@ -2020,12 +2342,22 @@
             }
 
             await Promise.all(Array.from({ length: concurrency }, () => worker()));
-            dockHeaderText.textContent = "Semua upload selesai!";
-            showToast("Upload selesai & langsung tersimpan di Google Drive!");
+
+            if (successCount > 0) {
+                dockHead.classList.add("is-complete");
+                dockHeaderText.innerHTML = `<svg class="check-svg-v2" style="width:17px;height:17px;" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span>${successCount} file selesai diunggah!</span>`;
+                setUploadButtonState("done");
+                showToast("Upload selesai & langsung tersimpan di Google Drive!");
+            } else {
+                dockHeaderText.textContent = "Upload gagal";
+                setUploadButtonState("idle");
+            }
         }
 
-        async function uploadSingleFileFast(file, parentId, onProgress) {
-            onProgress(5);
+        async function uploadSingleFileResumable(file, parentId, onProgress) {
+            onProgress(2);
+            const mime = file.type || "application/octet-stream";
+
             const initRes = await fetch(GAS_WEB_APP_URL, {
                 method: "POST",
                 headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -2033,62 +2365,117 @@
                     action: "initResumableUpload",
                     parentId: parentId,
                     fileName: file.name,
-                    mimeType: file.type || "application/octet-stream",
+                    mimeType: mime,
+                    fileSize: file.size,
                     origin: window.location.origin
                 })
             });
-
             const initData = await initRes.json();
 
             if (initData.status === "success" && initData.uploadUrl) {
-                const driveMeta = await new Promise((resolve, reject) => {
-                    const xhr = new XMLHttpRequest();
-                    xhr.open("PUT", initData.uploadUrl, true);
-                    xhr.setRequestHeader("Content-Type", file.type || "application/octet-stream");
+                try {
+                    const driveMeta = await sendFileInChunks(initData.uploadUrl, file, mime, onProgress);
+                    onProgress(100);
+                    if (driveMeta && driveMeta.id) {
+                        return {
+                            id: driveMeta.id,
+                            name: driveMeta.name || file.name,
+                            type: "file",
+                            mimeType: driveMeta.mimeType || mime,
+                            size: Number(driveMeta.size || file.size),
+                            createdDate: driveMeta.createdTime || new Date().toISOString(),
+                            updatedDate: driveMeta.modifiedTime || new Date().toISOString(),
+                            previewUrl: "https://drive.google.com/file/d/" + driveMeta.id + "/preview",
+                            downloadUrl: "https://drive.google.com/uc?export=download&id=" + driveMeta.id
+                        };
+                    }
+                    return null;
+                } catch (corsOrNetErr) {
+                    // Jika dibuka via file:// lokal, browser bisa memblokir CORS ke googleapis.com
+                    if (window.location.protocol === "file:" && file.size <= 15 * 1024 * 1024) {
+                        return await uploadFallbackBase64(file, parentId, mime, onProgress);
+                    }
+                    throw corsOrNetErr;
+                }
+            }
 
-                    xhr.upload.onprogress = (e) => {
-                        if (e.lengthComputable) {
-                            const pct = Math.min(99, Math.round((e.loaded / e.total) * 94) + 5);
-                            onProgress(pct);
-                        }
-                    };
+            return await uploadFallbackBase64(file, parentId, mime, onProgress);
+        }
 
-                    xhr.onload = () => {
-                        if (xhr.status === 200 || xhr.status === 201) {
-                            try { resolve(JSON.parse(xhr.responseText)); } catch (e) { resolve(null); }
-                        } else {
-                            reject(new Error("HTTP " + xhr.status));
-                        }
-                    };
+        async function sendFileInChunks(uploadUrl, file, mime, onProgress) {
+            const totalSize = file.size;
 
-                    xhr.onerror = () => reject(new Error("Koneksi upload terputus"));
-                    xhr.send(file);
+            // File 0 bytes atau <= 8MB: kirim 1 request langsung
+            if (totalSize <= CHUNK_SIZE) {
+                return await sendChunkWithRetry(uploadUrl, file, 0, totalSize, totalSize, mime, (loaded) => {
+                    const pct = totalSize ? Math.min(99, Math.round((loaded / totalSize) * 95) + 4) : 99;
+                    onProgress(pct);
+                });
+            }
+
+            // File > 8MB (tanpa batas ukuran): pecah per 8MB agar RAM ringan & anti putus
+            let start = 0;
+            let finalMeta = null;
+
+            while (start < totalSize) {
+                const end = Math.min(start + CHUNK_SIZE, totalSize);
+                const chunkBlob = file.slice(start, end);
+
+                finalMeta = await sendChunkWithRetry(uploadUrl, chunkBlob, start, end, totalSize, mime, (chunkLoaded) => {
+                    const totalLoaded = start + chunkLoaded;
+                    const pct = Math.min(99, Math.round((totalLoaded / totalSize) * 96) + 3);
+                    onProgress(pct);
                 });
 
-                onProgress(100);
-                if (driveMeta && driveMeta.id) {
-                    return {
-                        id: driveMeta.id,
-                        name: driveMeta.name || file.name,
-                        type: "file",
-                        mimeType: driveMeta.mimeType || file.type || "application/octet-stream",
-                        size: Number(driveMeta.size || file.size),
-                        createdDate: driveMeta.createdTime || new Date().toISOString(),
-                        updatedDate: driveMeta.modifiedTime || new Date().toISOString(),
-                        previewUrl: "https://drive.google.com/file/d/" + driveMeta.id + "/preview",
-                        downloadUrl: "https://drive.google.com/uc?export=download&id=" + driveMeta.id
-                    };
+                start = end;
+            }
+            return finalMeta;
+        }
+
+        async function sendChunkWithRetry(uploadUrl, blob, start, end, totalSize, mime, onChunkProgress, retries = 3) {
+            for (let attempt = 0; attempt <= retries; attempt++) {
+                try {
+                    return await new Promise((resolve, reject) => {
+                        const xhr = new XMLHttpRequest();
+                        xhr.open("PUT", uploadUrl, true);
+                        xhr.setRequestHeader("Content-Type", mime);
+                        if (totalSize > 0 && (end - start) < totalSize) {
+                            xhr.setRequestHeader("Content-Range", `bytes ${start}-${end - 1}/${totalSize}`);
+                        }
+
+                        xhr.upload.onprogress = (e) => {
+                            if (e.lengthComputable) onChunkProgress(e.loaded);
+                        };
+
+                        xhr.onload = () => {
+                            if (xhr.status === 200 || xhr.status === 201) {
+                                try { resolve(JSON.parse(xhr.responseText)); } catch (e) { resolve(null); }
+                            } else if (xhr.status === 308) {
+                                // 308 Resume Incomplete adalah status normal Google Drive saat chunk diterima
+                                resolve(null);
+                            } else {
+                                reject(new Error("HTTP " + xhr.status));
+                            }
+                        };
+
+                        xhr.onerror = () => reject(new Error("Koneksi upload terputus"));
+                        xhr.send(blob);
+                    });
+                } catch (err) {
+                    if (attempt === retries) throw err;
+                    await new Promise(r => setTimeout(r, 700 * (attempt + 1)));
                 }
-                return null;
             }
+        }
 
-            // Fallback hanya untuk file kecil (< 15MB)
-            if (file.size > 15 * 1024 * 1024) {
-                throw new Error("Jalankan aplikasi lewat GitHub Pages (HTTPS) untuk file di atas 15MB.");
-            }
-
+        async function uploadFallbackBase64(file, parentId, mime, onProgress) {
             onProgress(30);
-            const base64Data = await fileToBase64(file);
+            const base64Data = await new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result.split(",")[1]);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
             onProgress(70);
             const fallbackRes = await fetch(GAS_WEB_APP_URL, {
                 method: "POST",
@@ -2097,7 +2484,7 @@
                     action: "uploadFile",
                     parentId: parentId,
                     fileName: file.name,
-                    mimeType: file.type || "application/octet-stream",
+                    mimeType: mime,
                     base64Data: base64Data
                 })
             });
@@ -2105,15 +2492,6 @@
             if (fallbackData.status !== "success") throw new Error(fallbackData.message || "Gagal upload");
             onProgress(100);
             return fallbackData.file;
-        }
-
-        function fileToBase64(file) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = () => resolve(reader.result.split(",")[1]);
-                reader.onerror = reject;
-                reader.readAsDataURL(file);
-            });
         }
 
         /* ==========================================================================
@@ -2139,13 +2517,13 @@
             const toast = document.getElementById("toastBox");
             toast.textContent = msg;
             toast.classList.add("is-shown");
-            setTimeout(() => toast.classList.remove("is-shown"), 3200);
+            clearTimeout(toast._t);
+            toast._t = setTimeout(() => toast.classList.remove("is-shown"), 3200);
         }
 
         function formatIndoDate(isoStr) {
             if (!isoStr) return "-";
-            const d = new Date(isoStr);
-            return d.toLocaleDateString("id-ID", {
+            return new Date(isoStr).toLocaleDateString("id-ID", {
                 day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit"
             }) + " WIB";
         }
@@ -2153,7 +2531,7 @@
         function formatFileSize(bytes) {
             if (!bytes || bytes === 0) return "0 KB";
             const k = 1024;
-            const sizes = ["Bytes", "KB", "MB", "GB"];
+            const sizes = ["Bytes", "KB", "MB", "GB", "TB"];
             const i = Math.floor(Math.log(bytes) / Math.log(k));
             return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
         }
@@ -2171,10 +2549,6 @@
 
         function escapeHtml(str) {
             return String(str).replace(/[&<>"']/g, s => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[s]));
-        }
-
-        function escapeAttr(str) {
-            return String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;");
         }
     </script>
 </body>
